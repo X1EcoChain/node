@@ -676,7 +676,7 @@ func TestParlia_applyTransactionTracing(t *testing.T) {
 		})
 	})
 
-	engine := New(params.ParliaTestChainConfig, db, nil, genesisBlock.Hash())
+	engine := New(params.ParliaTestChainConfig, db, nil, nil, genesisBlock.Hash())
 
 	stateDatabase := state.NewDatabase(trieDB, nil)
 	stateDB, err := state.New(genesisBlock.Root(), stateDatabase)

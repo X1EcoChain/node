@@ -656,6 +656,13 @@ var (
 		Category: flags.MinerCategory,
 	}
 
+	// Mini Validator settings
+	MiniValidatorEnabledFlag = &cli.BoolFlag{
+		Name:     "mini-validator",
+		Usage:    "Enable mini validator",
+		Category: flags.MiniValidatorCategory,
+	}
+
 	// Account settings
 	UnlockedAccountFlag = &cli.StringFlag{
 		Name:     "unlock",
@@ -2661,7 +2668,7 @@ func MakeChain(ctx *cli.Context, stack *node.Node, readonly bool) (*core.BlockCh
 	if err != nil {
 		Fatalf("%v", err)
 	}
-	engine, err := ethconfig.CreateConsensusEngine(config, chainDb, nil, genesisHash)
+	engine, err := ethconfig.CreateConsensusEngine(config, chainDb, nil, nil, genesisHash)
 	if err != nil {
 		Fatalf("%v", err)
 	}

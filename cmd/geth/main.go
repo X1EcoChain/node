@@ -486,6 +486,19 @@ func startNode(ctx *cli.Context, stack *node.Node, backend ethapi.Backend, isCon
 			utils.Fatalf("Failed to start mining: %v", err)
 		}
 	}
+	if ctx.Bool(utils.MiniValidatorEnabledFlag.Name) {
+		// Mini validator only makes sense if a full Ethereum node is running
+		if ctx.String(utils.SyncModeFlag.Name) == "light" {
+			utils.Fatalf("Light clients do not support mini validator")
+		}
+
+		if !ok {
+			utils.Fatalf("Ethereum service not running")
+		}
+		if err := ethBackend.StartMiniValidator(); err != nil {
+			utils.Fatalf("Failed to start mini validator: %v", err)
+		}
+	}
 }
 
 // unlockAccounts unlocks any account specifically requested.

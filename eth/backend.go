@@ -27,6 +27,8 @@ import (
 	"time"
 
 	"github.com/ethereum/go-ethereum/metrics"
+	"github.com/ethereum/go-ethereum/minivalidator"
+	"github.com/ethereum/go-ethereum/minivalidator/minivalidatorconfig"
 
 	"github.com/ethereum/go-ethereum/accounts"
 	"github.com/ethereum/go-ethereum/common"
@@ -117,9 +119,10 @@ type Ethereum struct {
 
 	APIBackend *EthAPIBackend
 
-	miner     *miner.Miner
-	gasPrice  *big.Int
-	etherbase common.Address
+	miner         *miner.Miner
+	miniValidator *minivalidator.MiniValidator
+	gasPrice      *big.Int
+	etherbase     common.Address
 
 	networkID     uint64
 	netRPCService *ethapi.NetAPI
@@ -132,6 +135,36 @@ type Ethereum struct {
 
 	votePool     *vote.VotePool
 	stopReportCh chan struct{}
+}
+
+// Starts the mini validator routine
+func (s *Ethereum) StartMiniValidator() error {
+	// If mini validator was not running, initialize it
+	if !s.IsMiniValidatorRunning() {
+		// Propagate the initial price point to the transaction pool
+		// s.lock.RLock()
+		// price := s.gasPrice
+		// s.lock.RUnlock()
+		// s.txPool.SetGasTip(price)
+
+		// Configure the local mining address
+		eb, err := s.Etherbase()
+		if err != nil {
+			log.Error("Cannot start mining without etherbase", "err", err)
+			return fmt.Errorf("etherbase missing: %v", err)
+		}
+		if parlia, ok := s.engine.(*parlia.Parlia); ok {
+			wallet, err := s.accountManager.Find(accounts.Account{Address: eb})
+			if wallet == nil || err != nil {
+				log.Error("Etherbase account unavailable locally", "err", err)
+				return fmt.Errorf("signer missing: %v", err)
+			}
+			parlia.Authorize(eb, wallet.SignData, wallet.SignTx)
+		}
+
+		go s.miniValidator.Start()
+	}
+	return nil
 }
 
 // New creates a new Ethereum object (including the initialisation of the common Ethereum object),
@@ -262,7 +295,11 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 		log.Info("Unprotected transactions allowed")
 	}
 	ethAPI := ethapi.NewBlockChainAPI(eth.APIBackend)
-	eth.engine, err = ethconfig.CreateConsensusEngine(chainConfig, chainDb, ethAPI, genesisHash)
+
+	nonceLock := new(ethapi.AddrLocker)
+	txAPI := ethapi.NewTransactionAPI(eth.APIBackend, nonceLock)
+
+	eth.engine, err = ethconfig.CreateConsensusEngine(chainConfig, chainDb, ethAPI, txAPI, genesisHash)
 	if err != nil {
 		return nil, err
 	}
@@ -393,6 +430,10 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 	eth.miner = miner.New(eth, &config.Miner, eth.EventMux(), eth.engine)
 	eth.miner.SetExtra(makeExtraData(config.Miner.ExtraData))
 	eth.miner.SetPrioAddresses(config.TxPool.Locals)
+
+	eth.miniValidator = minivalidator.New(eth, &minivalidatorconfig.Config{
+		Recommit: config.Miner.Recommit,
+	}, eth.EventMux(), eth.engine)
 
 	// Create voteManager instance
 	if posa, ok := eth.engine.(consensus.PoSA); ok {
@@ -564,8 +605,9 @@ func (s *Ethereum) StopMining() {
 	s.miner.Stop()
 }
 
-func (s *Ethereum) IsMining() bool      { return s.miner.Mining() }
-func (s *Ethereum) Miner() *miner.Miner { return s.miner }
+func (s *Ethereum) IsMining() bool               { return s.miner.Mining() }
+func (s *Ethereum) IsMiniValidatorRunning() bool { return s.miniValidator.Running() }
+func (s *Ethereum) Miner() *miner.Miner          { return s.miner }
 
 func (s *Ethereum) AccountManager() *accounts.Manager  { return s.accountManager }
 func (s *Ethereum) BlockChain() *core.BlockChain       { return s.blockchain }

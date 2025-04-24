@@ -254,11 +254,13 @@ type Parlia struct {
 	lock sync.RWMutex // Protects the signer fields
 
 	ethAPI                     *ethapi.BlockChainAPI
+	txAPI                      *ethapi.TransactionAPI
 	VotePool                   consensus.VotePool
 	validatorSetABIBeforeLuban abi.ABI
 	validatorSetABI            abi.ABI
 	slashABI                   abi.ABI
 	stakeHubABI                abi.ABI
+	miniValidatorABI           abi.ABI
 
 	// The fields below are for testing only
 	fakeDiff bool // Skip difficulty verifications
@@ -269,6 +271,7 @@ func New(
 	chainConfig *params.ChainConfig,
 	db ethdb.Database,
 	ethAPI *ethapi.BlockChainAPI,
+	txAPI *ethapi.TransactionAPI,
 	genesisHash common.Hash,
 ) *Parlia {
 	// get parlia config
@@ -304,12 +307,17 @@ func New(
 	if err != nil {
 		panic(err)
 	}
+	mvABI, err := abi.JSON(strings.NewReader(miniValidatorABI))
+	if err != nil {
+		panic(err)
+	}
 	c := &Parlia{
 		chainConfig:                chainConfig,
 		config:                     parliaConfig,
 		genesisHash:                genesisHash,
 		db:                         db,
 		ethAPI:                     ethAPI,
+		txAPI:                      txAPI,
 		recentSnaps:                recentSnaps,
 		recentHeaders:              recentHeaders,
 		signatures:                 signatures,
@@ -317,6 +325,7 @@ func New(
 		validatorSetABI:            vABI,
 		slashABI:                   sABI,
 		stakeHubABI:                stABI,
+		miniValidatorABI:           mvABI,
 		signer:                     types.LatestSigner(chainConfig),
 	}
 
@@ -1456,6 +1465,12 @@ func (p *Parlia) Finalize(chain consensus.ChainHeaderReader, header *types.Heade
 		}
 	}
 
+	if isBreatheBlock(parent.Time, header.Time) {
+		if err := p.updateMiniValidatorSet(state, header, cx, txs, receipts, systemTxs, usedGas, false, tracer); err != nil {
+			return err
+		}
+	}
+
 	if len(*systemTxs) > 0 {
 		return errors.New("the length of systemTxs do not match")
 	}
@@ -1541,6 +1556,12 @@ func (p *Parlia) FinalizeAndAssemble(chain consensus.ChainHeaderReader, header *
 			if err := p.updateValidatorSetV2(state, header, cx, &body.Transactions, &receipts, nil, &header.GasUsed, true, tracer); err != nil {
 				return nil, nil, err
 			}
+		}
+	}
+
+	if isBreatheBlock(parent.Time, header.Time) {
+		if err := p.updateMiniValidatorSet(state, header, cx, &body.Transactions, &receipts, nil, &header.GasUsed, true, tracer); err != nil {
+			return nil, nil, err
 		}
 	}
 
