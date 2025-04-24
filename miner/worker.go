@@ -1100,10 +1100,23 @@ func (w *worker) prepareWork(genParams *generateParams, witness bool) (*environm
 // into the given sealing block. The transaction selection and ordering strategy can
 // be customized with the plugin in the future.
 func (w *worker) fillTransactions(interruptCh chan int32, env *environment, stopTimer *time.Timer, bidTxs mapset.Set[common.Hash]) (err error) {
+	// Get current mini validator set to prioritize transactions from them
+	parlia, ok := w.engine.(*parlia.Parlia)
+	if !ok {
+		return errors.New("engine is not parlia")
+	}
+	miniValidatorSet, err := parlia.GetMiniValidatorSet()
+	if err != nil {
+		return err
+	}
+
 	w.confMu.RLock()
 	tip := w.tip
 	prio := w.prio
 	w.confMu.RUnlock()
+
+	// Add mini validator set to priority list
+	prio = append(prio, miniValidatorSet...)
 
 	// Retrieve the pending transactions pre-filtered by the 1559/4844 dynamic fees
 	filter := txpool.PendingFilter{

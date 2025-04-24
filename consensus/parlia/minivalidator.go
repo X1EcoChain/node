@@ -129,7 +129,7 @@ func (p *Parlia) updateMiniValidatorSet(state vm.StateDB, header *types.Header, 
 	return p.applyTransaction(msg, state, header, chain, txs, receipts, receivedTxs, usedGas, mining, tracer)
 }
 
-func (p *Parlia) getMiniValidatorSet(blockNr rpc.BlockNumberOrHash) ([]common.Address, map[common.Address]*types.BLSPublicKey, error) {
+func (p *Parlia) getMiniValidatorSet(blockNr *rpc.BlockNumberOrHash) ([]common.Address, map[common.Address]*types.BLSPublicKey, error) {
 	// block
 	// blockNr := rpc.BlockNumberOrHashWithHash(blockHash, false)
 
@@ -151,7 +151,7 @@ func (p *Parlia) getMiniValidatorSet(blockNr rpc.BlockNumberOrHash) ([]common.Ad
 		Gas:  &gas,
 		To:   &toAddress,
 		Data: &msgData,
-	}, &blockNr, nil, nil)
+	}, blockNr, nil, nil)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -171,7 +171,7 @@ func (p *Parlia) getMiniValidatorSet(blockNr rpc.BlockNumberOrHash) ([]common.Ad
 
 func (p *Parlia) GetMiniValidatorInTurn(blockNumber uint64) (common.Address, error) {
 	blockNr := rpc.BlockNumberOrHashWithNumber(rpc.BlockNumber(blockNumber))
-	valSet, _, err := p.getMiniValidatorSet(blockNr)
+	valSet, _, err := p.getMiniValidatorSet(&blockNr)
 	if err != nil || len(valSet) == 0 {
 		return common.Address{}, err
 	}
@@ -241,4 +241,12 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 
 func (p *Parlia) GetMiniValidatorAddress() common.Address {
 	return p.val
+}
+
+func (p *Parlia) GetMiniValidatorSet() ([]common.Address, error) {
+	valSet, _, err := p.getMiniValidatorSet(nil)
+	if err != nil {
+		return nil, err
+	}
+	return valSet, nil
 }
