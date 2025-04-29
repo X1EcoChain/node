@@ -2668,7 +2668,7 @@ func MakeChain(ctx *cli.Context, stack *node.Node, readonly bool) (*core.BlockCh
 	if err != nil {
 		Fatalf("%v", err)
 	}
-	engine, err := ethconfig.CreateConsensusEngine(config, chainDb, nil, nil, genesisHash)
+	engine, err := ethconfig.CreateConsensusEngine(config, chainDb, nil, genesisHash)
 	if err != nil {
 		Fatalf("%v", err)
 	}

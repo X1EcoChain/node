@@ -271,7 +271,6 @@ func New(
 	chainConfig *params.ChainConfig,
 	db ethdb.Database,
 	ethAPI *ethapi.BlockChainAPI,
-	txAPI *ethapi.TransactionAPI,
 	genesisHash common.Hash,
 ) *Parlia {
 	// get parlia config
@@ -317,7 +316,7 @@ func New(
 		genesisHash:                genesisHash,
 		db:                         db,
 		ethAPI:                     ethAPI,
-		txAPI:                      txAPI,
+		txAPI:                      nil,
 		recentSnaps:                recentSnaps,
 		recentHeaders:              recentHeaders,
 		signatures:                 signatures,
@@ -2012,11 +2011,11 @@ func (p *Parlia) initContract(state vm.StateDB, header *types.Header, chain core
 	contracts := []string{
 		systemcontracts.ValidatorContract,
 		systemcontracts.SlashContract,
-		systemcontracts.LightClientContract,
-		systemcontracts.RelayerHubContract,
-		systemcontracts.TokenHubContract,
-		systemcontracts.RelayerIncentivizeContract,
-		systemcontracts.CrossChainContract,
+		// systemcontracts.LightClientContract,
+		// systemcontracts.RelayerHubContract,
+		// systemcontracts.TokenHubContract,
+		// systemcontracts.RelayerIncentivizeContract,
+		// systemcontracts.CrossChainContract,
 	}
 	// get packed data
 	data, err := p.validatorSetABI.Pack(method)

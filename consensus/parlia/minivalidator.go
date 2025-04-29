@@ -192,12 +192,20 @@ func (p *Parlia) getValidationMessage(block *types.Header) ([]byte, error) {
 	return message, nil
 }
 
+func (p *Parlia) SetTransactionAPI(txAPI *ethapi.TransactionAPI) {
+	p.txAPI = txAPI
+}
+
 func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 	message, err := p.getValidationMessage(block)
 	if err != nil {
 		return nil, err
 	}
-	signature, err := p.txAPI.Sign(p.val, message)
+	txAPI := p.txAPI
+	if txAPI == nil {
+		return nil, errors.New("txAPI is not set")
+	}
+	signature, err := txAPI.Sign(p.val, message)
 	if err != nil {
 		return nil, err
 	}
@@ -219,7 +227,7 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 		Data: (*hexutil.Bytes)(&data),
 	}
 
-	tx, err := p.txAPI.FillTransaction(context.Background(), txArgs)
+	tx, err := txAPI.FillTransaction(context.Background(), txArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -231,7 +239,7 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 	}
 
 	// 4. Send the transaction
-	txHash, err := p.txAPI.SendRawTransaction(context.Background(), signedTx.Data())
+	txHash, err := txAPI.SendRawTransaction(context.Background(), signedTx.Data())
 	if err != nil {
 		return nil, err
 	}

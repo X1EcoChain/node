@@ -296,10 +296,7 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 	}
 	ethAPI := ethapi.NewBlockChainAPI(eth.APIBackend)
 
-	nonceLock := new(ethapi.AddrLocker)
-	txAPI := ethapi.NewTransactionAPI(eth.APIBackend, nonceLock)
-
-	eth.engine, err = ethconfig.CreateConsensusEngine(chainConfig, chainDb, ethAPI, txAPI, genesisHash)
+	eth.engine, err = ethconfig.CreateConsensusEngine(chainConfig, chainDb, ethAPI, genesisHash)
 	if err != nil {
 		return nil, err
 	}
@@ -431,6 +428,10 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 	eth.miner.SetExtra(makeExtraData(config.Miner.ExtraData))
 	eth.miner.SetPrioAddresses(config.TxPool.Locals)
 
+	if parlia, ok := eth.engine.(*parlia.Parlia); ok {
+		nonceLock := new(ethapi.AddrLocker)
+		parlia.SetTransactionAPI(ethapi.NewTransactionAPI(eth.APIBackend, nonceLock))
+	}
 	eth.miniValidator = minivalidator.New(eth, &minivalidatorconfig.Config{
 		Recommit: config.Miner.Recommit,
 	}, eth.EventMux(), eth.engine)
