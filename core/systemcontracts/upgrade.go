@@ -51,6 +51,7 @@ const (
 	chapelNet  = "Chapel"
 	rialtoNet  = "Rialto"
 	defaultNet = "Default"
+	devNet     = "Dev"
 )
 
 var (
@@ -1113,17 +1114,17 @@ func upgradeBuildInSystemContract(config *params.ChainConfig, blockNumber *big.I
 	var network string
 	switch GenesisHash {
 	/* Add mainnet genesis hash */
-	case params.BSCGenesisHash:
-		network = mainNet
-	case params.ChapelGenesisHash:
-		network = chapelNet
-	case params.RialtoGenesisHash:
-		network = rialtoNet
+	// case params.BSCGenesisHash:
+	// 	network = mainNet
+	// case params.ChapelGenesisHash:
+	// 	network = chapelNet
+	// case params.RialtoGenesisHash:
+	// 	network = rialtoNet
 	default:
-		network = defaultNet
+		network = devNet
 	}
 
-	logger := log.New("system-contract-upgrade", network)
+	logger := log.New("system-contract-upgrade", network, "genesis-hash", GenesisHash)
 	if config.IsOnRamanujan(blockNumber) {
 		applySystemContractUpgrade(ramanujanUpgrade[network], blockNumber, statedb, logger)
 	}

@@ -42,7 +42,7 @@ func (p *Parlia) initializeFeynmanContract(state vm.StateDB, header *types.Heade
 		systemcontracts.GovernorContract,
 		systemcontracts.GovTokenContract,
 		systemcontracts.TimelockContract,
-		systemcontracts.TokenRecoverPortalContract,
+		systemcontracts.MiniValidatorContract,
 	}
 	// get packed data
 	data, err := p.stakeHubABI.Pack(method)
@@ -113,6 +113,7 @@ func (p *Parlia) updateValidatorSetV2(state vm.StateDB, header *types.Header, ch
 	// 2. sort by voting power
 	eValidators, eVotingPowers, eVoteAddrs := getTopValidatorsByVotingPower(validatorItems, maxElectedValidators)
 
+	log.Debug("updateValidatorSetV2", "validators", eValidators, "votingPowers", eVotingPowers, "voteAddrs", eVoteAddrs)
 	// 3. update validator set to system contract
 	method := "updateValidatorSetV2"
 	data, err := p.validatorSetABI.Pack(method, eValidators, eVotingPowers, eVoteAddrs)

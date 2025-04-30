@@ -111,6 +111,7 @@ var (
 		common.HexToAddress(systemcontracts.GovTokenContract):           true,
 		common.HexToAddress(systemcontracts.TimelockContract):           true,
 		common.HexToAddress(systemcontracts.TokenRecoverPortalContract): true,
+		common.HexToAddress(systemcontracts.MiniValidatorContract):      true,
 	}
 )
 
@@ -2395,7 +2396,7 @@ func applyMessage(
 		uint256.MustFromBig(msg.Value),
 	)
 	if err != nil {
-		log.Error("apply message failed", "msg", string(ret), "err", err)
+		log.Error("apply message failed", "msg", string(ret), "hex", hex.EncodeToString(ret), "err", err, "data", hex.EncodeToString(msg.Data), "to", msg.To.String())
 	}
 	return msg.GasLimit - returnGas, err
 }
