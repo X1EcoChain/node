@@ -1462,12 +1462,12 @@ func (p *Parlia) Finalize(chain consensus.ChainHeaderReader, header *types.Heade
 			if err := p.updateValidatorSetV2(state, header, cx, txs, receipts, systemTxs, usedGas, false, tracer); err != nil {
 				return err
 			}
-		}
-	}
 
-	if isBreatheBlock(parent.Time, header.Time) {
-		if err := p.updateMiniValidatorSet(state, header, cx, txs, receipts, systemTxs, usedGas, false, tracer); err != nil {
-			return err
+			log.Debug("updateMiniValidatorSet", "block number", header.Number)
+			if err := p.updateMiniValidatorSet(state, header, cx, txs, receipts, systemTxs, usedGas, false, tracer); err != nil {
+				log.Error("updateMiniValidatorSet failed", "error", err)
+				return err
+			}
 		}
 	}
 
@@ -1556,12 +1556,12 @@ func (p *Parlia) FinalizeAndAssemble(chain consensus.ChainHeaderReader, header *
 			if err := p.updateValidatorSetV2(state, header, cx, &body.Transactions, &receipts, nil, &header.GasUsed, true, tracer); err != nil {
 				return nil, nil, err
 			}
-		}
-	}
 
-	if isBreatheBlock(parent.Time, header.Time) {
-		if err := p.updateMiniValidatorSet(state, header, cx, &body.Transactions, &receipts, nil, &header.GasUsed, true, tracer); err != nil {
-			return nil, nil, err
+			log.Debug("updateMiniValidatorSet", "block number", header.Number)
+			if err := p.updateMiniValidatorSet(state, header, cx, &body.Transactions, &receipts, nil, &header.GasUsed, true, tracer); err != nil {
+				log.Error("updateMiniValidatorSet failed", "error", err)
+				return nil, nil, err
+			}
 		}
 	}
 

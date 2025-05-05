@@ -48,7 +48,7 @@ func (p *Parlia) getMiniValidatorElectionInfo(blockNr rpc.BlockNumberOrHash) ([]
 	var votingPowers []*big.Int
 	var voteAddrs [][]byte
 	var totalLength *big.Int
-	if err := p.stakeHubABI.UnpackIntoInterface(&[]interface{}{&validators, &votingPowers, &voteAddrs, &totalLength}, method, result); err != nil {
+	if err := p.miniValidatorABI.UnpackIntoInterface(&[]interface{}{&validators, &votingPowers, &voteAddrs, &totalLength}, method, result); err != nil {
 		return nil, err
 	}
 	if totalLength.Int64() != int64(len(validators)) || totalLength.Int64() != int64(len(votingPowers)) || totalLength.Int64() != int64(len(voteAddrs)) {
@@ -75,7 +75,7 @@ func (p *Parlia) getMaxElectedMiniValidators(blockNr rpc.BlockNumberOrHash) (max
 	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
 	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
 
-	data, err := p.stakeHubABI.Pack(method)
+	data, err := p.miniValidatorABI.Pack(method)
 	if err != nil {
 		log.Error("Unable to pack tx for maxElectedMiniValidators", "error", err)
 		return nil, err
@@ -112,12 +112,14 @@ func (p *Parlia) updateMiniValidatorSet(state vm.StateDB, header *types.Header, 
 		return err
 	}
 
+	log.Debug("updateMiniValidatorSet", "validatorItems", validatorItems, "maxElectedMiniValidators", maxElectedMiniValidators)
 	// 2. sort by voting power
 	eValidators, eVotingPowers, eVoteAddrs := getTopValidatorsByVotingPower(validatorItems, maxElectedMiniValidators)
 
+	log.Debug("updateMiniValidatorSet", "eValidators", eValidators, "eVotingPowers", eVotingPowers, "eVoteAddrs", eVoteAddrs)
 	// 3. update validator set to system contract
 	method := "updateMiniValidatorSet"
-	data, err := p.miniValidatorABI.Pack(method, eValidators, eVotingPowers, eVoteAddrs)
+	data, err := p.miniValidatorABI.Pack(method, eValidators)
 	if err != nil {
 		log.Error("Unable to pack tx for updateMiniValidatorSet", "error", err)
 		return err
