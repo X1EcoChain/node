@@ -6020,6 +6020,11 @@ const miniValidatorABI = `
         "name": "commitValidation",
         "inputs": [
             {
+                "name": "height",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
                 "name": "blockHash",
                 "type": "bytes32",
                 "internalType": "bytes32"
@@ -6165,11 +6170,6 @@ const miniValidatorABI = `
         "type": "function",
         "name": "depositReward",
         "inputs": [
-            {
-                "name": "blockHash",
-                "type": "bytes32",
-                "internalType": "bytes32"
-            },
             {
                 "name": "height",
                 "type": "uint256",
@@ -6742,13 +6742,13 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
-        "name": "lastValidation",
+        "name": "lastValidationHeight",
         "inputs": [],
         "outputs": [
             {
                 "name": "",
-                "type": "bytes32",
-                "internalType": "bytes32"
+                "type": "uint256",
+                "internalType": "uint256"
             }
         ],
         "stateMutability": "view"
@@ -7089,15 +7089,15 @@ const miniValidatorABI = `
         "inputs": [
             {
                 "name": "",
-                "type": "bytes32",
-                "internalType": "bytes32"
+                "type": "uint256",
+                "internalType": "uint256"
             }
         ],
         "outputs": [
             {
-                "name": "height",
-                "type": "uint256",
-                "internalType": "uint256"
+                "name": "hash",
+                "type": "bytes32",
+                "internalType": "bytes32"
             },
             {
                 "name": "miniValidator",

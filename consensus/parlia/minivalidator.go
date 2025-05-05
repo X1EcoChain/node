@@ -214,7 +214,7 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 	// 1. Pack the transaction data using the ABI
 	method := "commitValidation"
 	data, err := p.miniValidatorABI.Pack(method,
-		block.Hash(),
+		block.Number,
 		signature,
 	)
 	if err != nil {
