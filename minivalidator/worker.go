@@ -1,6 +1,7 @@
 package minivalidator
 
 import (
+	"errors"
 	"fmt"
 	"sync"
 	"sync/atomic"
@@ -65,6 +66,7 @@ type worker struct {
 	// mux          *event.TypeMux
 	chainHeadCh  chan core.ChainHeadEvent
 	chainHeadSub event.Subscription
+	// TODO: add more events for workers to process (eg when block is discarded by the node)
 
 	// Channels
 	newWorkCh          chan *newWorkReq
@@ -110,6 +112,7 @@ func newWorker(config *minivalidatorconfig.Config, engine consensus.Engine, eth 
 		recentMinedBlocks:  recentMinedBlocks,
 	}
 	// Subscribe events for blockchain
+	log.Trace("Subscribing to chain head event")
 	worker.chainHeadSub = eth.BlockChain().SubscribeChainHeadEvent(worker.chainHeadCh)
 
 	worker.wg.Add(1)
@@ -149,6 +152,7 @@ func (w *worker) close() {
 
 // miniValidatorLoop is a standalone goroutine to submit new validating work upon received events.
 func (w *worker) miniValidatorLoop(recommit time.Duration) {
+	log.Trace("Starting minivalidator worker loop")
 	defer w.wg.Done()
 	var (
 		interruptCh chan int32
@@ -180,11 +184,12 @@ func (w *worker) miniValidatorLoop(recommit time.Duration) {
 	}
 
 	for {
+		log.Trace("Minivalidator worker loop iteration")
 		select {
 		case <-w.startCh:
+			log.Trace("Minivalidator worker received start signal")
 			clearPending(w.chain.CurrentBlock().Number.Uint64())
 			timestamp = time.Now().Unix()
-			commit(commitInterruptNewHead)
 
 		case head := <-w.chainHeadCh:
 			log.Trace("Received chain head event", "number", head.Header.Number.Uint64(), "hash", head.Header.Hash())
@@ -208,6 +213,7 @@ func (w *worker) miniValidatorLoop(recommit time.Duration) {
 				log.Error("Failed to get mini validator in turn", "err", err)
 				continue
 			}
+			log.Trace("Mini validator in turn", "miniValidatorInTurn", miniValidatorInTurn, "current", parlia.GetMiniValidatorAddress())
 			if miniValidatorInTurn != parlia.GetMiniValidatorAddress() {
 				log.Trace("Not our turn, must wait")
 				continue
@@ -240,6 +246,7 @@ func (w *worker) miniValidatorLoop(recommit time.Duration) {
 			}
 
 		case <-w.exitCh:
+			log.Trace("Minivalidator worker received exit signal")
 			return
 		}
 	}
@@ -258,6 +265,10 @@ func (w *worker) validateBlock(block *types.Block) error {
 
 	// 2. Verify block body, including transaction trie
 	if err := w.chain.Validator().ValidateBody(block); err != nil {
+		// Skip the block is already known error, which means it's already validated by the node
+		if errors.Is(err, core.ErrKnownBlock) {
+			return nil
+		}
 		return fmt.Errorf("invalid block body: %v", err)
 	}
 
@@ -282,6 +293,7 @@ func (w *worker) submitValidation(block *types.Header) (*common.Hash, error) {
 
 	txHash, err := parlia.CommitValidation(block)
 	if err != nil {
+		log.Error("Failed to commit validation", "err", err)
 		return nil, fmt.Errorf("failed to commit validation: %v", err)
 	}
 

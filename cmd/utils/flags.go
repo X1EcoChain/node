@@ -658,7 +658,7 @@ var (
 
 	// Mini Validator settings
 	MiniValidatorEnabledFlag = &cli.BoolFlag{
-		Name:     "mini-validator",
+		Name:     "minivalidator",
 		Usage:    "Enable mini validator",
 		Category: flags.MiniValidatorCategory,
 	}

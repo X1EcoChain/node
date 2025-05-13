@@ -69,6 +69,7 @@ func (miniValidator *MiniValidator) Running() bool {
 // }
 
 func (miniValidator *MiniValidator) update() {
+	log.Trace("Updating MiniValidator")
 	defer miniValidator.wg.Done()
 
 	events := miniValidator.mux.Subscribe(downloader.StartEvent{}, downloader.DoneEvent{}, downloader.FailedEvent{})

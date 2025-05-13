@@ -215,7 +215,8 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 	method := "commitValidation"
 	data, err := p.miniValidatorABI.Pack(method,
 		block.Number,
-		signature,
+		block.Hash(),
+		([]byte)(signature),
 	)
 	if err != nil {
 		log.Error("Unable to pack tx for commitValidation", "error", err)

@@ -35,6 +35,7 @@ import (
 	"github.com/ethereum/go-ethereum/internal/ethapi"
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/ethereum/go-ethereum/miner/minerconfig"
+	"github.com/ethereum/go-ethereum/minivalidator/minivalidatorconfig"
 	"github.com/ethereum/go-ethereum/params"
 )
 
@@ -64,6 +65,7 @@ var Defaults = Config{
 	DiffBlock:          uint64(86400),
 	FilterLogCacheSize: 32,
 	Miner:              minerconfig.DefaultConfig,
+	MiniValidator:      minivalidatorconfig.DefaultConfig,
 	TxPool:             legacypool.DefaultConfig,
 	BlobPool:           blobpool.DefaultConfig,
 	RPCGasCap:          50000000,
@@ -156,7 +158,8 @@ type Config struct {
 	FilterLogCacheSize int
 
 	// Mining options
-	Miner minerconfig.Config
+	Miner         minerconfig.Config
+	MiniValidator minivalidatorconfig.Config
 
 	// Transaction pool options
 	TxPool   legacypool.Config
