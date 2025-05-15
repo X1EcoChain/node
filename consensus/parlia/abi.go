@@ -6722,6 +6722,30 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
+        "name": "getValidationMessage",
+        "inputs": [
+            {
+                "name": "height",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "blockHash",
+                "type": "bytes32",
+                "internalType": "bytes32"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bytes32",
+                "internalType": "bytes32"
+            }
+        ],
+        "stateMutability": "pure"
+    },
+    {
+        "type": "function",
         "name": "initialize",
         "inputs": [],
         "outputs": [],
@@ -7383,6 +7407,25 @@ const miniValidatorABI = `
     },
     {
         "type": "event",
+        "name": "MiniValidatorSkipped",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "slashSuccess",
+                "type": "bool",
+                "indexed": false,
+                "internalType": "bool"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
         "name": "MiniValidatorSlashed",
         "inputs": [
             {
@@ -7690,6 +7733,11 @@ const miniValidatorABI = `
     },
     {
         "type": "error",
+        "name": "InvalidBlockNumber",
+        "inputs": []
+    },
+    {
+        "type": "error",
         "name": "InvalidCommission",
         "inputs": []
     },
@@ -7721,6 +7769,11 @@ const miniValidatorABI = `
     {
         "type": "error",
         "name": "InvalidSynPackage",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidValidatonState",
         "inputs": []
     },
     {
@@ -7808,11 +7861,6 @@ const miniValidatorABI = `
     {
         "type": "error",
         "name": "RewardAlreadyDeposited",
-        "inputs": []
-    },
-    {
-        "type": "error",
-        "name": "RewardNotDeposited",
         "inputs": []
     },
     {

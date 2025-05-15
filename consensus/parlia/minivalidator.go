@@ -6,7 +6,7 @@ import (
 	"math"
 	"math/big"
 
-	"github.com/ethereum/go-ethereum/accounts"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/core"
@@ -16,7 +16,6 @@ import (
 	"github.com/ethereum/go-ethereum/core/vm"
 	"github.com/ethereum/go-ethereum/internal/ethapi"
 	"github.com/ethereum/go-ethereum/log"
-	"github.com/ethereum/go-ethereum/rlp"
 	"github.com/ethereum/go-ethereum/rpc"
 )
 
@@ -187,10 +186,23 @@ func (p *Parlia) GetMiniValidatorInTurn(blockNumber uint64) (common.Address, err
 }
 
 func (p *Parlia) getValidationMessage(block *types.Header) ([]byte, error) {
-	message, err := rlp.EncodeToBytes([]interface{}{block.Hash(), block.Number, block.Time, p.val})
-	if err != nil {
-		return nil, err
+	uint256Ty, _ := abi.NewType("uint256", "", nil)
+	bytes32Ty, _ := abi.NewType("bytes32", "bytes32", nil)
+
+	arguments := abi.Arguments{
+		{
+			Type: bytes32Ty,
+		},
+		{
+			Type: uint256Ty,
+		},
 	}
+
+	message, _ := arguments.Pack(
+		block.Hash(),
+		block.Number,
+	)
+
 	return message, nil
 }
 
@@ -230,19 +242,7 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 		Data: (*hexutil.Bytes)(&data),
 	}
 
-	tx, err := txAPI.FillTransaction(context.Background(), txArgs)
-	if err != nil {
-		return nil, err
-	}
-
-	// 3. Sign the transaction
-	signedTx, err := p.signTxFn(accounts.Account{Address: p.val}, tx.Tx, p.chainConfig.ChainID)
-	if err != nil {
-		return nil, err
-	}
-
-	// 4. Send the transaction
-	txHash, err := txAPI.SendRawTransaction(context.Background(), signedTx.Data())
+	txHash, err := txAPI.SendTransaction(context.Background(), txArgs)
 	if err != nil {
 		return nil, err
 	}

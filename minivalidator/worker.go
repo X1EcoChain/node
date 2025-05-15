@@ -64,7 +64,7 @@ type worker struct {
 
 	// Subscriptions
 	// mux          *event.TypeMux
-	chainHeadCh  chan core.ChainHeadEvent
+	chainHeadCh  chan core.FinalizedHeaderEvent
 	chainHeadSub event.Subscription
 	// TODO: add more events for workers to process (eg when block is discarded by the node)
 
@@ -104,7 +104,7 @@ func newWorker(config *minivalidatorconfig.Config, engine consensus.Engine, eth 
 		engine:             engine,
 		eth:                eth,
 		chain:              eth.BlockChain(),
-		chainHeadCh:        make(chan core.ChainHeadEvent, chainHeadChanSize),
+		chainHeadCh:        make(chan core.FinalizedHeaderEvent, chainHeadChanSize),
 		newWorkCh:          make(chan *newWorkReq),
 		startCh:            make(chan struct{}, 1),
 		exitCh:             make(chan struct{}),
@@ -113,7 +113,7 @@ func newWorker(config *minivalidatorconfig.Config, engine consensus.Engine, eth 
 	}
 	// Subscribe events for blockchain
 	log.Trace("Subscribing to chain head event")
-	worker.chainHeadSub = eth.BlockChain().SubscribeChainHeadEvent(worker.chainHeadCh)
+	worker.chainHeadSub = eth.BlockChain().SubscribeFinalizedHeaderEvent(worker.chainHeadCh)
 
 	worker.wg.Add(1)
 	go worker.miniValidatorLoop(config.Recommit)
@@ -160,25 +160,27 @@ func (w *worker) miniValidatorLoop(recommit time.Duration) {
 		timestamp   int64      // timestamp for each round of sealing.
 	)
 
+	_ = timestamp
+
 	timer := time.NewTimer(0)
 	defer timer.Stop()
 	<-timer.C // discard the initial tick
 
 	// commit aborts in-flight transaction execution with given signal and resubmits a new one.
-	commit := func(reason int32) {
-		if interruptCh != nil {
-			// each commit work will have its own interruptCh to stop work with a reason
-			interruptCh <- reason
-			close(interruptCh)
-		}
-		interruptCh = make(chan int32, 1)
-		select {
-		case w.newWorkCh <- &newWorkReq{interruptCh: interruptCh, timestamp: timestamp}:
-		case <-w.exitCh:
-			return
-		}
-		timer.Reset(recommit)
-	}
+	// commit := func(reason int32) {
+	// 	if interruptCh != nil {
+	// 		// each commit work will have its own interruptCh to stop work with a reason
+	// 		interruptCh <- reason
+	// 		close(interruptCh)
+	// 	}
+	// 	interruptCh = make(chan int32, 1)
+	// 	select {
+	// 	case w.newWorkCh <- &newWorkReq{interruptCh: interruptCh, timestamp: timestamp}:
+	// 	case <-w.exitCh:
+	// 		return
+	// 	}
+	// 	timer.Reset(recommit)
+	// }
 	// clearPending cleans the stale pending tasks.
 	clearPending := func(number uint64) {
 	}
@@ -235,7 +237,7 @@ func (w *worker) miniValidatorLoop(recommit time.Duration) {
 				continue
 			}
 			log.Info("Submitted validation", "txHash", txHash, "blockNumber", block.Number(), "blockHash", block.Hash())
-			commit(commitInterruptNewHead)
+			// commit(commitInterruptNewHead)
 
 		case interval := <-w.resubmitIntervalCh:
 			log.Info("Mini validator recommit interval update", "from", minRecommit, "to", interval)
@@ -293,7 +295,7 @@ func (w *worker) submitValidation(block *types.Header) (*common.Hash, error) {
 
 	txHash, err := parlia.CommitValidation(block)
 	if err != nil {
-		log.Error("Failed to commit validation", "err", err)
+		// log.Error("Failed to commit validation", "err", err)
 		return nil, fmt.Errorf("failed to commit validation: %v", err)
 	}
 
