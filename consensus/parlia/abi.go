@@ -6086,16 +6086,6 @@ const miniValidatorABI = `
                 "internalType": "address"
             },
             {
-                "name": "voteAddress",
-                "type": "bytes",
-                "internalType": "bytes"
-            },
-            {
-                "name": "blsProof",
-                "type": "bytes",
-                "internalType": "bytes"
-            },
-            {
                 "name": "commission",
                 "type": "tuple",
                 "internalType": "struct MiniValidators.Commission",
@@ -6716,6 +6706,30 @@ const miniValidatorABI = `
                 "name": "",
                 "type": "address",
                 "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getSkippedValidations",
+        "inputs": [
+            {
+                "name": "from",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "to",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256[]",
+                "internalType": "uint256[]"
             }
         ],
         "stateMutability": "view"
@@ -7369,12 +7383,6 @@ const miniValidatorABI = `
                 "type": "address",
                 "indexed": true,
                 "internalType": "address"
-            },
-            {
-                "name": "voteAddress",
-                "type": "bytes",
-                "indexed": false,
-                "internalType": "bytes"
             }
         ],
         "anonymous": false
