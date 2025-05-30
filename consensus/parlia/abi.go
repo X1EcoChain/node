@@ -5865,19 +5865,6 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
-        "name": "BREATHE_BLOCK_INTERVAL",
-        "inputs": [],
-        "outputs": [
-            {
-                "name": "",
-                "type": "uint256",
-                "internalType": "uint256"
-            }
-        ],
-        "stateMutability": "view"
-    },
-    {
-        "type": "function",
         "name": "DEAD_ADDRESS",
         "inputs": [],
         "outputs": [
@@ -5936,6 +5923,19 @@ const miniValidatorABI = `
                 "name": "account",
                 "type": "address",
                 "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "addToMiniValidatorWhitelist",
+        "inputs": [
+            {
+                "name": "_consensusAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
             }
         ],
         "outputs": [],
@@ -6168,19 +6168,6 @@ const miniValidatorABI = `
         ],
         "outputs": [],
         "stateMutability": "payable"
-    },
-    {
-        "type": "function",
-        "name": "doubleSignSlash",
-        "inputs": [
-            {
-                "name": "consensusAddress",
-                "type": "address",
-                "internalType": "address"
-            }
-        ],
-        "outputs": [],
-        "stateMutability": "nonpayable"
     },
     {
         "type": "function",
@@ -6767,6 +6754,19 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
+        "name": "isDelegationEnabled",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
         "name": "isPaused",
         "inputs": [],
         "outputs": [
@@ -6790,19 +6790,6 @@ const miniValidatorABI = `
             }
         ],
         "stateMutability": "view"
-    },
-    {
-        "type": "function",
-        "name": "maliciousVoteSlash",
-        "inputs": [
-            {
-                "name": "voteAddress",
-                "type": "bytes",
-                "internalType": "bytes"
-            }
-        ],
-        "outputs": [],
-        "stateMutability": "nonpayable"
     },
     {
         "type": "function",
@@ -6884,6 +6871,25 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
+        "name": "miniValidatorWhitelist",
+        "inputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
         "name": "misdemeanor",
         "inputs": [
             {
@@ -6924,6 +6930,19 @@ const miniValidatorABI = `
     {
         "type": "function",
         "name": "numOfJailed",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "numOfWhitelistedMiniValidators",
         "inputs": [],
         "outputs": [
             {
@@ -6990,6 +7009,19 @@ const miniValidatorABI = `
                 "name": "account",
                 "type": "address",
                 "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "removeFromMiniValidatorWhitelist",
+        "inputs": [
+            {
+                "name": "_consensusAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
             }
         ],
         "outputs": [],
@@ -7838,6 +7870,11 @@ const miniValidatorABI = `
     {
         "type": "error",
         "name": "OnlyCoinbase",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "OnlyOwner",
         "inputs": []
     },
     {

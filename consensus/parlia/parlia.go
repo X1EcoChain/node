@@ -112,6 +112,7 @@ var (
 		common.HexToAddress(systemcontracts.TimelockContract):           true,
 		common.HexToAddress(systemcontracts.TokenRecoverPortalContract): true,
 		common.HexToAddress(systemcontracts.MiniValidatorContract):      true,
+		common.HexToAddress(systemcontracts.OwnerContract):              true,
 	}
 )
 
