@@ -56,10 +56,10 @@ const (
 	checkpointInterval = 1024 // Number of blocks after which to save the snapshot to the database
 
 	defaultEpochLength   uint64 = 200  // Default number of blocks of checkpoint to update validatorSet from contract
-	lorentzEpochLength   uint64 = 500  // Epoch length starting from the Lorentz hard fork
+	lorentzEpochLength   uint64 = 1000 // Epoch length starting from the Lorentz hard fork
 	maxwellEpochLength   uint64 = 1000 // Epoch length starting from the Maxwell hard fork
 	defaultBlockInterval uint64 = 3000 // Default block interval in milliseconds
-	lorentzBlockInterval uint64 = 1500 // Block interval starting from the Lorentz hard fork
+	lorentzBlockInterval uint64 = 3000 // Block interval starting from the Lorentz hard fork
 	defaultTurnLength    uint8  = 1    // Default consecutive number of blocks a validator receives priority for block production
 
 	extraVanity      = 32 // Fixed number of extra-data prefix bytes reserved for signer vanity
@@ -75,7 +75,7 @@ const (
 	defaultInitialBackOffTime uint64 = 1000 // milliseconds, Default backoff time for the second validator permitted to produce blocks
 	lorentzInitialBackOffTime uint64 = 2000 // milliseconds, Backoff time for the second validator permitted to produce blocks from the Lorentz hard fork
 
-	systemRewardPercent = 4 // it means 1/2^4 = 1/16 percentage of gas fee incoming will be distributed to system
+	systemRewardPercent = 10 // it means 1/10 = 10% of gas fee incoming will be distributed to system
 
 	collectAdditionalVotesRewardRatio = 100 // ratio of additional reward for collecting more votes than needed, the denominator is 100
 
@@ -1960,7 +1960,7 @@ func (p *Parlia) distributeIncoming(val common.Address, state vm.StateDB, header
 	if doDistributeSysReward {
 		balance := state.GetBalance(consensus.SystemAddress)
 		rewards := new(uint256.Int)
-		rewards = rewards.Rsh(balance, systemRewardPercent)
+		rewards = rewards.Div(balance, new(uint256.Int).SetUint64(systemRewardPercent))
 		if rewards.Cmp(common.U2560) > 0 {
 			state.SetBalance(consensus.SystemAddress, balance.Sub(balance, rewards), tracing.BalanceChangeUnspecified)
 			state.AddBalance(coinbase, rewards, tracing.BalanceChangeUnspecified)
