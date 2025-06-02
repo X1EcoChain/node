@@ -237,9 +237,11 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 
 	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
 	txArgs := ethapi.TransactionArgs{
-		From: &p.val,
-		To:   &toAddress,
-		Data: (*hexutil.Bytes)(&data),
+		From:                 &p.val,
+		To:                   &toAddress,
+		Data:                 (*hexutil.Bytes)(&data),
+		MaxFeePerGas:         (*hexutil.Big)(big.NewInt(0)),
+		MaxPriorityFeePerGas: (*hexutil.Big)(big.NewInt(0)),
 	}
 
 	txHash, err := txAPI.SendTransaction(context.Background(), txArgs)
