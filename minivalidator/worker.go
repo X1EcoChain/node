@@ -3,6 +3,7 @@ package minivalidator
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -18,7 +19,7 @@ import (
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/ethereum/go-ethereum/minivalidator/minivalidatorconfig"
 	"github.com/ethereum/go-ethereum/params"
-	lru "github.com/hashicorp/golang-lru"
+	"github.com/ethereum/go-ethereum/rpc"
 )
 
 const (
@@ -33,6 +34,9 @@ const (
 
 	// staleThreshold is the maximum depth of the acceptable stale block.
 	staleThreshold = 11
+
+	// the size of batch to lookup skipped blocks via one evm call
+	skippedBlocksBatchSize = 20
 )
 
 const (
@@ -73,6 +77,7 @@ type worker struct {
 	startCh            chan struct{}
 	exitCh             chan struct{}
 	resubmitIntervalCh chan time.Duration
+	skippedBlocksCh    chan []rpc.BlockNumber
 
 	wg sync.WaitGroup
 
@@ -84,8 +89,10 @@ type worker struct {
 	recommit time.Duration
 
 	// Test hooks
-	resubmitHook      func(time.Duration, time.Duration) // Method to call upon updating resubmitting interval.
-	recentMinedBlocks *lru.Cache
+	resubmitHook func(time.Duration, time.Duration) // Method to call upon updating resubmitting interval.
+
+	// Last checked block number
+	lastCheckedBlock uint64
 }
 
 // newWorkReq represents a request for new validating work submitting with relative interrupt notifier.
@@ -96,7 +103,6 @@ type newWorkReq struct {
 
 func newWorker(config *minivalidatorconfig.Config, engine consensus.Engine, eth Backend, init bool) *worker {
 	log.Trace("Creating new MiniValidator worker")
-	recentMinedBlocks, _ := lru.New(recentValidatedCacheLimit)
 	chainConfig := eth.BlockChain().Config()
 	worker := &worker{
 		config:             config,
@@ -109,14 +115,16 @@ func newWorker(config *minivalidatorconfig.Config, engine consensus.Engine, eth 
 		startCh:            make(chan struct{}, 1),
 		exitCh:             make(chan struct{}),
 		resubmitIntervalCh: make(chan time.Duration),
-		recentMinedBlocks:  recentMinedBlocks,
+		skippedBlocksCh:    make(chan []rpc.BlockNumber, 100),
 	}
 	// Subscribe events for blockchain
 	log.Trace("Subscribing to chain head event")
 	worker.chainHeadSub = eth.BlockChain().SubscribeFinalizedHeaderEvent(worker.chainHeadCh)
 
-	worker.wg.Add(1)
-	go worker.miniValidatorLoop(config.Recommit)
+	worker.wg.Add(3)
+	go worker.miniValidatorLoop()
+	go worker.longScanLoop()
+	go worker.skippedBlocksLoop()
 
 	// Submit first work to initialize pending state.
 	if init {
@@ -130,6 +138,7 @@ func newWorker(config *minivalidatorconfig.Config, engine consensus.Engine, eth 
 func (w *worker) start() {
 	w.running.Store(true)
 	w.startCh <- struct{}{}
+	w.resubmitIntervalCh <- w.recommit
 }
 
 // stop sets the running status as 0.
@@ -151,20 +160,20 @@ func (w *worker) close() {
 }
 
 // miniValidatorLoop is a standalone goroutine to submit new validating work upon received events.
-func (w *worker) miniValidatorLoop(recommit time.Duration) {
+func (w *worker) miniValidatorLoop() {
 	log.Trace("Starting minivalidator worker loop")
 	defer w.wg.Done()
 	var (
 		interruptCh chan int32
-		minRecommit = recommit // minimal resubmit interval specified by user.
-		timestamp   int64      // timestamp for each round of sealing.
+		minRecommit = w.recommit // minimal resubmit interval specified by user.
+		timestamp   int64        // timestamp for each round of sealing.
 	)
 
 	_ = timestamp
 
-	timer := time.NewTimer(0)
+	timer := time.NewTimer(w.recommit)
 	defer timer.Stop()
-	<-timer.C // discard the initial tick
+	// <-timer.C // discard the initial tick
 
 	// commit aborts in-flight transaction execution with given signal and resubmits a new one.
 	// commit := func(reason int32) {
@@ -210,6 +219,7 @@ func (w *worker) miniValidatorLoop(recommit time.Duration) {
 				log.Error("Engine is not a Parlia")
 				continue
 			}
+			go w.checkSkippedBlocks(head.Header.Number.Uint64())
 			miniValidatorInTurn, err := parlia.GetMiniValidatorInTurn(head.Header.Number.Uint64())
 			if err != nil {
 				log.Error("Failed to get mini validator in turn", "err", err)
@@ -220,6 +230,7 @@ func (w *worker) miniValidatorLoop(recommit time.Duration) {
 				log.Trace("Not our turn, must wait")
 				continue
 			}
+			log.Trace("Our turn, validating block")
 			block := w.chain.GetBlock(head.Header.Hash(), head.Header.Number.Uint64())
 			if block == nil {
 				log.Error("Block not found", "hash", head.Header.Hash(), "number", head.Header.Number.Uint64())
@@ -241,15 +252,296 @@ func (w *worker) miniValidatorLoop(recommit time.Duration) {
 
 		case interval := <-w.resubmitIntervalCh:
 			log.Info("Mini validator recommit interval update", "from", minRecommit, "to", interval)
-			minRecommit, recommit = interval, interval
+			minRecommit, w.recommit = interval, interval
 
 			if w.resubmitHook != nil {
-				w.resubmitHook(minRecommit, recommit)
+				w.resubmitHook(minRecommit, w.recommit)
 			}
 
 		case <-w.exitCh:
 			log.Trace("Minivalidator worker received exit signal")
 			return
+		}
+	}
+}
+
+func (w *worker) checkSkippedBlocks(currentBlock uint64) {
+	parlia, ok := w.engine.(*parlia.Parlia)
+	if !ok {
+		log.Error("Engine is not a Parlia")
+		return
+	}
+
+	var fromBlock uint64
+	if currentBlock > skippedBlocksBatchSize {
+		fromBlock = currentBlock - skippedBlocksBatchSize
+	} else {
+		fromBlock = 0
+	}
+
+	toBlock := currentBlock
+	log.Debug("Checking skipped blocks", "from", fromBlock, "to", toBlock)
+	skippedBlocks, err := parlia.LookupSkippedBlocks(
+		rpc.BlockNumber(fromBlock),
+		rpc.BlockNumber(toBlock),
+		skippedBlocksBatchSize)
+	if err != nil {
+		log.Error("Failed to lookup skipped blocks", "err", err)
+		return
+	}
+
+	if len(skippedBlocks) > 0 {
+		log.Info("Found skipped blocks", "blocks", skippedBlocks)
+		w.skippedBlocksCh <- skippedBlocks
+	} else {
+		log.Debug("No skipped blocks found", "from", fromBlock, "to", toBlock)
+	}
+}
+
+// A loop function to scan for the skipped blocks in the minivalidator node boot
+func (w *worker) longScanLoop() {
+	defer w.wg.Done()
+
+	// Wait for the worker to start running
+	for !w.isRunning() {
+		select {
+		case <-w.exitCh:
+			return
+		case <-time.After(time.Second):
+			// Check again after 1 second
+		}
+	}
+
+	parlia, ok := w.engine.(*parlia.Parlia)
+	if !ok {
+		log.Error("Engine is not a Parlia")
+		return
+	}
+
+	log.Info("Starting long scan loop for skipped blocks")
+
+	// Initialize scan range if not set
+	currentBlock := w.chain.CurrentBlock().Number.Int64()
+	log.Debug("Long scan current block", "blockNumber", currentBlock)
+	// Decrement current block, because it could not have been validated yet
+	if currentBlock == 0 {
+		log.Info("Long scan current block is 0, stopping")
+		return
+	}
+	currentBlock -= 1
+	var stopScanAt int64
+	if currentBlock > int64(w.config.SkippedBlocksScanDepth) {
+		stopScanAt = currentBlock - int64(w.config.SkippedBlocksScanDepth)
+	} else {
+		stopScanAt = 0
+	}
+	log.Debug("Long scan stop scan at", "stopScanAt", stopScanAt)
+
+	// Check if the block number was not pruned
+	stopScanBlockHash := w.chain.GetCanonicalHash(uint64(stopScanAt))
+	if stopScanBlockHash == (common.Hash{}) || w.chain.GetBlock(stopScanBlockHash, uint64(currentBlock)) == nil {
+		// Fetch the earliest available block in the database
+		tail, err := w.chain.AncientTail()
+		if err != nil {
+			log.Error("Failed to get ancient tail", "err", err)
+		}
+		log.Warn("Long scan earliest block number is not available, changing the scan depth", "stopScanAt", stopScanAt, "earliestAvailableBlock", tail)
+		stopScanAt = int64(tail)
+	}
+
+	// Update last checked block
+	w.lastCheckedBlock = uint64(currentBlock)
+
+	ticker := time.NewTicker(5 * time.Second) // Scan every 5 seconds
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-w.exitCh:
+			log.Trace("Long scan loop exiting")
+			return
+		case <-ticker.C:
+			if !w.isRunning() {
+				continue
+			}
+			log.Trace("Long scan loop iteration")
+
+			// If we've caught up to current block, stop scanning
+			if currentBlock <= stopScanAt {
+				log.Info("Long scan loop caught up to the earliest block, stopping")
+				return
+			}
+
+			var fromBlock int64 = currentBlock - skippedBlocksBatchSize
+			if fromBlock < int64(stopScanAt) {
+				fromBlock = int64(stopScanAt)
+			}
+
+			toBlock := currentBlock
+			log.Debug("Scanning for skipped blocks", "from", fromBlock, "to", toBlock)
+
+			// Lookup skipped blocks in this range
+			skippedBlocks, err := parlia.LookupSkippedBlocks(
+				rpc.BlockNumber(fromBlock),
+				rpc.BlockNumber(toBlock),
+				skippedBlocksBatchSize)
+			if err != nil {
+				log.Error("Failed to lookup skipped blocks in long scan", "err", err)
+				continue
+			}
+
+			if len(skippedBlocks) > 0 {
+				log.Info("Found skipped blocks in historical scan",
+					"blocks", skippedBlocks,
+					"range", fmt.Sprintf("%d-%d", fromBlock, toBlock))
+
+				// Process each skipped block
+				skippedBlocksToSubmit := []rpc.BlockNumber{}
+				for _, blockNum := range skippedBlocks {
+					if blockNum <= 0 {
+						continue
+					}
+
+					// Check if we're the validator for this block
+					miniValidatorsInTurn, err := parlia.GetMiniValidatorsInTurnForSkippedBlock(uint64(blockNum))
+					if err != nil {
+						log.Error("Failed to get mini validator in turn for skipped block",
+							"blockNum", blockNum, "err", err)
+						continue
+					}
+
+					if !slices.Contains(miniValidatorsInTurn, parlia.GetMiniValidatorAddress()) {
+						log.Debug("Not our turn for skipped block", "blockNum", blockNum)
+						skippedBlocksToSubmit = append(skippedBlocksToSubmit, blockNum)
+						continue
+					}
+
+					log.Trace("Our turn for skipped block", "blockNum", blockNum)
+
+					// Try to get and validate the block
+					blockHash := w.chain.GetCanonicalHash(uint64(blockNum))
+					if blockHash == (common.Hash{}) {
+						log.Warn("Cannot find canonical hash for skipped block", "blockNum", blockNum)
+						continue
+					}
+
+					block := w.chain.GetBlock(blockHash, uint64(blockNum))
+					if block == nil {
+						log.Warn("Cannot find block for skipped validation",
+							"blockNum", blockNum, "hash", blockHash)
+						continue
+					}
+
+					log.Info("Validating historical skipped block",
+						"blockNum", blockNum, "hash", block.Hash())
+
+					// Validate the block
+					err = w.validateBlock(block)
+					if err != nil {
+						log.Error("Historical block validation failed",
+							"blockNum", blockNum, "err", err)
+						continue
+					}
+
+					// Submit validation
+					txHash, err := w.submitValidation(block.Header())
+					if err != nil {
+						log.Error("Failed to submit historical validation",
+							"blockNum", blockNum, "err", err)
+						continue
+					}
+
+					log.Info("Submitted historical validation",
+						"txHash", txHash, "blockNumber", blockNum, "blockHash", block.Hash())
+				}
+
+				if len(skippedBlocksToSubmit) > 0 {
+					if len(skippedBlocksToSubmit) <= 1 {
+						log.Trace("Waiting to resubmit the skipped block, cause the channel is empty")
+						time.Sleep(3 * time.Second)
+					}
+					w.skippedBlocksCh <- skippedBlocksToSubmit
+				}
+			}
+			currentBlock -= skippedBlocksBatchSize
+
+			ticker.Reset(6 * time.Second)
+		}
+	}
+}
+
+// Watches skipped blocks channel and validates and submits them
+func (w *worker) skippedBlocksLoop() {
+	defer w.wg.Done()
+
+	for {
+		select {
+		case <-w.exitCh:
+			return
+
+		case skippedBlocks := <-w.skippedBlocksCh:
+			if !w.isRunning() {
+				continue
+			}
+			parlia, ok := w.engine.(*parlia.Parlia)
+			if !ok {
+				log.Error("Engine is not a Parlia")
+				continue
+			}
+			log.Debug("Got skipped blocks to validate", "blocks", skippedBlocks)
+			resubmitSkipped := []rpc.BlockNumber{}
+			for _, blockNum := range skippedBlocks {
+				// Check if out turn to validate this block
+				miniValidatorsInTurn, err := parlia.GetMiniValidatorsInTurnForSkippedBlock(uint64(blockNum))
+				if err != nil {
+					log.Error("Failed to get mini validator in turn for skipped block",
+						"blockNum", int64(blockNum), "err", err)
+					continue
+				}
+
+				if !slices.Contains(miniValidatorsInTurn, parlia.GetMiniValidatorAddress()) {
+					log.Debug("Not our turn for skipped block", "blockNum", blockNum)
+					resubmitSkipped = append(resubmitSkipped, blockNum)
+					continue
+				}
+
+				block := w.chain.GetBlock(w.chain.GetCanonicalHash(uint64(blockNum)), uint64(blockNum))
+				if block == nil {
+					log.Warn("Cannot find block for skipped validation",
+						"blockNum", int64(blockNum))
+					continue
+				}
+
+				log.Info("Validating recently skipped block",
+					"blockNum", int64(blockNum), "hash", block.Hash())
+
+				err = w.validateBlock(block)
+				if err != nil {
+					log.Error("Recently skipped block validation failed",
+						"blockNum", blockNum, "err", err)
+					continue
+				}
+
+				log.Info("Submitting recently skipped block validation",
+					"blockNum", int64(blockNum), "hash", block.Hash())
+
+				txHash, err := w.submitValidation(block.Header())
+				if err != nil {
+					log.Error("Failed to submit recently skipped validation",
+						"blockNum", blockNum, "err", err)
+					continue
+				}
+
+				log.Info("Submitted recently skipped validation",
+					"txHash", txHash, "blockNumber", int64(blockNum), "blockHash", block.Hash())
+			}
+			if len(resubmitSkipped) > 0 {
+				if len(resubmitSkipped) <= 1 {
+					log.Trace("Waiting to resubmit the skipped block, cause the channel is empty")
+					time.Sleep(3 * time.Second)
+				}
+				w.skippedBlocksCh <- resubmitSkipped
+			}
 		}
 	}
 }
@@ -268,7 +560,7 @@ func (w *worker) validateBlock(block *types.Block) error {
 	// 2. Verify block body, including transaction trie
 	if err := w.chain.Validator().ValidateBody(block); err != nil {
 		// Skip the block is already known error, which means it's already validated by the node
-		if errors.Is(err, core.ErrKnownBlock) {
+		if errors.Is(err, core.ErrKnownBlock) || errors.Is(err, consensus.ErrPrunedAncestor) {
 			return nil
 		}
 		return fmt.Errorf("invalid block body: %v", err)

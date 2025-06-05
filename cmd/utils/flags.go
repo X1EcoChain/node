@@ -66,6 +66,7 @@ import (
 	"github.com/ethereum/go-ethereum/metrics/exp"
 	"github.com/ethereum/go-ethereum/metrics/influxdb"
 	"github.com/ethereum/go-ethereum/miner/minerconfig"
+	"github.com/ethereum/go-ethereum/minivalidator/minivalidatorconfig"
 	"github.com/ethereum/go-ethereum/node"
 	"github.com/ethereum/go-ethereum/p2p"
 	"github.com/ethereum/go-ethereum/p2p/enode"
@@ -660,6 +661,12 @@ var (
 	MiniValidatorEnabledFlag = &cli.BoolFlag{
 		Name:     "minivalidator",
 		Usage:    "Enable mini validator",
+		Category: flags.MiniValidatorCategory,
+	}
+	MiniValidatorSkippedBlocksScanDepthFlag = &cli.Uint64Flag{
+		Name:     "minivalidator.skipped-blocks-scan-depth",
+		Usage:    "The depth of skipped blocks to scan from the head on the minivalidator boot",
+		Value:    ethconfig.Defaults.MiniValidator.SkippedBlocksScanDepth,
 		Category: flags.MiniValidatorCategory,
 	}
 
@@ -1972,6 +1979,7 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
 	setTxPool(ctx, &cfg.TxPool)
 	setBlobPool(ctx, &cfg.BlobPool)
 	setMiner(ctx, &cfg.Miner)
+	setMiniValidator(ctx, &cfg.MiniValidator)
 	setRequiredBlocks(ctx, cfg)
 	setLes(ctx, cfg)
 
@@ -2295,6 +2303,12 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
 			cfg.VMTrace = name
 			cfg.VMTraceJsonConfig = ctx.String(VMTraceJsonConfigFlag.Name)
 		}
+	}
+}
+
+func setMiniValidator(ctx *cli.Context, config *minivalidatorconfig.Config) {
+	if ctx.IsSet(MiniValidatorSkippedBlocksScanDepthFlag.Name) {
+		config.SkippedBlocksScanDepth = ctx.Uint64(MiniValidatorSkippedBlocksScanDepthFlag.Name)
 	}
 }
 

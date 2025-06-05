@@ -431,9 +431,10 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 	if parlia, ok := eth.engine.(*parlia.Parlia); ok {
 		nonceLock := new(ethapi.AddrLocker)
 		parlia.SetTransactionAPI(ethapi.NewTransactionAPI(eth.APIBackend, nonceLock))
+		parlia.SetTraceAPI(tracers.NewAPI(eth.APIBackend))
 	}
 	eth.miniValidator = minivalidator.New(eth, &minivalidatorconfig.Config{
-		Recommit: config.Miner.Recommit,
+		SkippedBlocksScanDepth: config.MiniValidator.SkippedBlocksScanDepth,
 	}, eth.EventMux(), eth.engine)
 
 	// Create voteManager instance

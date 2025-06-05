@@ -2,9 +2,11 @@ package parlia
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"math"
 	"math/big"
+	"slices"
 
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
@@ -14,7 +16,9 @@ import (
 	"github.com/ethereum/go-ethereum/core/tracing"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/core/vm"
+	"github.com/ethereum/go-ethereum/eth/tracers"
 	"github.com/ethereum/go-ethereum/internal/ethapi"
+	"github.com/ethereum/go-ethereum/internal/ethapi/override"
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/ethereum/go-ethereum/rpc"
 )
@@ -170,6 +174,38 @@ func (p *Parlia) getMiniValidatorSet(blockNr *rpc.BlockNumberOrHash) ([]common.A
 	return valSet, voteAddrMap, nil
 }
 
+func (p *Parlia) GetLastValidationHeight(blockNr *rpc.BlockNumberOrHash) (uint64, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel() // cancel when we are finished consuming integers
+
+	// method
+	method := "lastValidationHeight"
+	data, err := p.miniValidatorABI.Pack(method)
+	if err != nil {
+		log.Error("Unable to pack tx for lastValidationHeight", "error", err)
+		return 0, err
+	}
+	// call
+	msgData := (hexutil.Bytes)(data)
+	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
+	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
+	result, err := p.ethAPI.Call(ctx, ethapi.TransactionArgs{
+		Gas:  &gas,
+		To:   &toAddress,
+		Data: &msgData,
+	}, blockNr, nil, nil)
+	if err != nil {
+		return 0, err
+	}
+
+	var lastValidationHeight *big.Int
+	if err := p.miniValidatorABI.UnpackIntoInterface(&lastValidationHeight, method, result); err != nil {
+		return 0, err
+	}
+
+	return lastValidationHeight.Uint64(), nil
+}
+
 func (p *Parlia) GetMiniValidatorInTurn(blockNumber uint64) (common.Address, error) {
 	blockNr := rpc.BlockNumberOrHashWithNumber(rpc.BlockNumber(blockNumber))
 	valSet, _, err := p.getMiniValidatorSet(&blockNr)
@@ -183,6 +219,35 @@ func (p *Parlia) GetMiniValidatorInTurn(blockNumber uint64) (common.Address, err
 	}
 
 	return valSet[turn], nil
+}
+
+func (p *Parlia) GetMiniValidatorsInTurnForSkippedBlock(blockNumber uint64) ([]common.Address, error) {
+	valSet, _, err := p.getMiniValidatorSet(nil)
+	if err != nil || len(valSet) == 0 {
+		return nil, err
+	}
+
+	lastValidationHeight, err := p.GetLastValidationHeight(nil)
+	if err != nil {
+		return nil, err
+	}
+
+	skippedBlocks := int64(lastValidationHeight) - int64(blockNumber)
+	if skippedBlocks <= 0 {
+		return nil, nil
+	}
+
+	turn := blockNumber % uint64(len(valSet))
+	var inTurn []common.Address
+	if turn+uint64(skippedBlocks) < uint64(len(valSet)) {
+		inTurn = valSet[turn : turn+uint64(skippedBlocks)]
+	} else {
+		sliceRight := min(uint64(skippedBlocks)-uint64(len(valSet))+turn, turn)
+		inTurn = slices.Concat(valSet[0:sliceRight], valSet[turn:])
+	}
+
+	log.Trace("GetMiniValidatorsInTurnForSkippedBlock", "inTurn", inTurn)
+	return inTurn, nil
 }
 
 func (p *Parlia) getValidationMessage(block *types.Header) ([]byte, error) {
@@ -208,6 +273,10 @@ func (p *Parlia) getValidationMessage(block *types.Header) ([]byte, error) {
 
 func (p *Parlia) SetTransactionAPI(txAPI *ethapi.TransactionAPI) {
 	p.txAPI = txAPI
+}
+
+func (p *Parlia) SetTraceAPI(traceAPI *tracers.API) {
+	p.traceAPI = traceAPI
 }
 
 func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
@@ -244,12 +313,84 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 		MaxPriorityFeePerGas: (*hexutil.Big)(big.NewInt(0)),
 	}
 
+	estimateGas, err := p.ethAPI.EstimateGas(context.Background(), txArgs, nil, nil, nil)
+	if err != nil {
+		log.Error("Unable to estimate gas for commitValidation", "error", err)
+		// Trace call on error
+		blockNr := rpc.BlockNumberOrHashWithNumber(rpc.BlockNumber(p.ethAPI.BlockNumber()))
+		tracer := "callTracer"
+		trace, err := p.traceAPI.TraceCall(context.Background(), txArgs, blockNr, &tracers.TraceCallConfig{
+			TraceConfig: tracers.TraceConfig{
+				Tracer: &tracer,
+			},
+			BlockOverrides: &override.BlockOverrides{
+				Number: (*hexutil.Big)(big.NewInt(int64(p.ethAPI.BlockNumber() + 1))),
+			},
+		})
+		if err != nil {
+			log.Error("Unable to call commitValidation", "error", err)
+			return nil, err
+		}
+		formattedTrace, _ := json.MarshalIndent(trace, "", "  ")
+		log.Error("commitValidation", "trace", string(formattedTrace))
+	} else {
+		log.Debug("commitValidation", "estimateGas", estimateGas)
+	}
+
 	txHash, err := txAPI.SendTransaction(context.Background(), txArgs)
 	if err != nil {
 		return nil, err
 	}
 
 	return &txHash, nil
+}
+
+func (p *Parlia) LookupSkippedBlocks(blockFrom rpc.BlockNumber, blockTo rpc.BlockNumber, batchSize int64) ([]rpc.BlockNumber, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	method := "getSkippedValidations"
+	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
+	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
+
+	skippedBlocks := make([]rpc.BlockNumber, 0)
+	for i := int64(blockFrom); i < int64(blockTo); i += batchSize {
+		from := i
+		to := i + batchSize
+		if to > int64(blockTo) {
+			to = int64(blockTo)
+		}
+		log.Debug("getSkippedValidations", "from", from, "to", to)
+		data, err := p.miniValidatorABI.Pack(method, big.NewInt(from), big.NewInt(to))
+		if err != nil {
+			log.Error("Unable to pack tx for getSkippedValidations", "error", err)
+			return nil, err
+		}
+		msgData := (hexutil.Bytes)(data)
+
+		result, err := p.ethAPI.Call(ctx, ethapi.TransactionArgs{
+			Gas:  &gas,
+			To:   &toAddress,
+			Data: &msgData,
+		}, nil, nil, nil)
+
+		if err != nil {
+			log.Error("Unable to call getSkippedValidations", "error", err)
+			return nil, err
+		}
+
+		var skippedBlocksBatch []*big.Int
+		if err := p.miniValidatorABI.UnpackIntoInterface(&skippedBlocksBatch, method, result); err != nil {
+			log.Error("Unable to unpack tx for getSkippedValidations", "error", err)
+			return nil, err
+		}
+		for _, blockNumber := range skippedBlocksBatch {
+			skippedBlocks = append(skippedBlocks, rpc.BlockNumber(blockNumber.Int64()))
+		}
+	}
+
+	log.Debug("LookupSkippedBlocks", "skippedBlocks", skippedBlocks)
+	return skippedBlocks, nil
 }
 
 func (p *Parlia) GetMiniValidatorAddress() common.Address {

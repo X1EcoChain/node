@@ -198,6 +198,7 @@ var (
 		// utils.BeaconGenesisTimeFlag,
 		// utils.BeaconCheckpointFlag,
 		utils.MiniValidatorEnabledFlag,
+		utils.MiniValidatorSkippedBlocksScanDepthFlag,
 	}, utils.NetworkFlags, utils.DatabaseFlags)
 
 	rpcFlags = []cli.Flag{

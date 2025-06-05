@@ -5917,6 +5917,19 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
+        "name": "VALIDATION_GRACE_BLOCKS",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
         "name": "addToBlackList",
         "inputs": [
             {
@@ -6774,6 +6787,19 @@ const miniValidatorABI = `
                 "name": "",
                 "type": "bool",
                 "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "lastSetUpdateHeight",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
             }
         ],
         "stateMutability": "view"
