@@ -456,11 +456,10 @@ func (w *worker) longScanLoop() {
 				}
 
 				if len(skippedBlocksToSubmit) > 0 {
-					if len(skippedBlocksToSubmit) <= 1 {
-						log.Trace("Waiting to resubmit the skipped block, cause the channel is empty")
+					go func() {
 						time.Sleep(3 * time.Second)
-					}
-					w.skippedBlocksCh <- skippedBlocksToSubmit
+						w.skippedBlocksCh <- skippedBlocksToSubmit
+					}()
 				}
 			}
 			currentBlock -= skippedBlocksBatchSize
@@ -536,11 +535,10 @@ func (w *worker) skippedBlocksLoop() {
 					"txHash", txHash, "blockNumber", int64(blockNum), "blockHash", block.Hash())
 			}
 			if len(resubmitSkipped) > 0 {
-				if len(resubmitSkipped) <= 1 {
-					log.Trace("Waiting to resubmit the skipped block, cause the channel is empty")
+				go func() {
 					time.Sleep(3 * time.Second)
-				}
-				w.skippedBlocksCh <- resubmitSkipped
+					w.skippedBlocksCh <- resubmitSkipped
+				}()
 			}
 		}
 	}
