@@ -6200,7 +6200,7 @@ const miniValidatorABI = `
         "name": "downtimeSlash",
         "inputs": [
             {
-                "name": "consensusAddress",
+                "name": "miniValidator",
                 "type": "address",
                 "internalType": "address"
             }
@@ -6353,6 +6353,24 @@ const miniValidatorABI = `
                 "name": "",
                 "type": "bytes[]",
                 "internalType": "bytes[]"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getCurrentMiniValidatorSet",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "consensusAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "operatorAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
             }
         ],
         "stateMutability": "view"
@@ -6764,6 +6782,25 @@ const miniValidatorABI = `
         "inputs": [],
         "outputs": [],
         "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "isCurrentMiniValidator",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
     },
     {
         "type": "function",

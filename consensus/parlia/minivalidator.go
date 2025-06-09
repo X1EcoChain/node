@@ -134,7 +134,7 @@ func (p *Parlia) updateMiniValidatorSet(state vm.StateDB, header *types.Header, 
 	return p.applyTransaction(msg, state, header, chain, txs, receipts, receivedTxs, usedGas, mining, tracer)
 }
 
-func (p *Parlia) getMiniValidatorSet(blockNr *rpc.BlockNumberOrHash) ([]common.Address, map[common.Address]*types.BLSPublicKey, error) {
+func (p *Parlia) getMiniValidatorSet(blockNr *rpc.BlockNumberOrHash) ([]common.Address, []common.Address, error) {
 	// block
 	// blockNr := rpc.BlockNumberOrHashWithHash(blockHash, false)
 
@@ -142,10 +142,10 @@ func (p *Parlia) getMiniValidatorSet(blockNr *rpc.BlockNumberOrHash) ([]common.A
 	defer cancel() // cancel when we are finished consuming integers
 
 	// method
-	method := "getLivingMiniValidators"
+	method := "getCurrentMiniValidatorSet"
 	data, err := p.miniValidatorABI.Pack(method)
 	if err != nil {
-		log.Error("Unable to pack tx for getLivingMiniValidators", "error", err)
+		log.Error("Unable to pack tx for getCurrentMiniValidatorSet", "error", err)
 		return nil, nil, err
 	}
 	// call
@@ -161,17 +161,13 @@ func (p *Parlia) getMiniValidatorSet(blockNr *rpc.BlockNumberOrHash) ([]common.A
 		return nil, nil, err
 	}
 
-	var valSet []common.Address
-	var voteAddrSet []types.BLSPublicKey
-	if err := p.miniValidatorABI.UnpackIntoInterface(&[]interface{}{&valSet, &voteAddrSet}, method, result); err != nil {
+	var consensusAddresses []common.Address
+	var operatorAddresses []common.Address
+	if err := p.miniValidatorABI.UnpackIntoInterface(&[]interface{}{&consensusAddresses, operatorAddresses}, method, result); err != nil {
 		return nil, nil, err
 	}
 
-	voteAddrMap := make(map[common.Address]*types.BLSPublicKey, len(valSet))
-	for i := 0; i < len(valSet); i++ {
-		voteAddrMap[valSet[i]] = &(voteAddrSet)[i]
-	}
-	return valSet, voteAddrMap, nil
+	return consensusAddresses, operatorAddresses, nil
 }
 
 func (p *Parlia) GetLastValidationHeight(blockNr *rpc.BlockNumberOrHash) (uint64, error) {
