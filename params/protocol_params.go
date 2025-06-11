@@ -199,7 +199,7 @@ var (
 	MinBlocksForBlobRequests           uint64 = uint64(float64(MinTimeDurationForBlobRequests) / 1.5) // ref: https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-524.md#421-change-table.
 	DefaultExtraReserveForBlobRequests uint64 = uint64(24 * 3600 / 1.5)                               // it adds more time for expired blobs for some request cases, like expiry blob when remote peer is syncing, default 1 day.
 
-	BreatheBlockInterval uint64 = 24 * 3600 // Controls the interval for updateValidatorSetV2
+	BreatheBlockInterval uint64 = 1200 // Controls the interval for updateValidatorSetV2
 
 	// used for testing:
 	//     [1,9] except 2 --> used as turn length directly
