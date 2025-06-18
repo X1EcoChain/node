@@ -1570,6 +1570,7 @@ func (p *Parlia) FinalizeAndAssemble(chain consensus.ChainHeaderReader, header *
 
 	// should not happen. Once happen, stop the node is better than broadcast the block
 	if header.GasLimit < header.GasUsed {
+		log.Error("gas consumption of system txs exceed the gas limit", "gasLimit", header.GasLimit, "gasUsed", header.GasUsed)
 		return nil, nil, errors.New("gas consumption of system txs exceed the gas limit")
 	}
 	header.UncleHash = types.EmptyUncleHash
