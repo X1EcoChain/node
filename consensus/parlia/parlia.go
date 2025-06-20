@@ -84,11 +84,14 @@ const (
 
 	// `finalityRewardInterval` should be smaller than `inMemorySnapshots`, otherwise, it will result in excessive computation.
 	finalityRewardInterval = 200
+
+	emergencyActivationInterval = 150 // if no new blocks produced in seconds, trigger emergency mode
 )
 
 var (
-	diffInTurn = big.NewInt(2) // Block difficulty for in-turn signatures
-	diffNoTurn = big.NewInt(1) // Block difficulty for out-of-turn signatures
+	diffInTurn    = big.NewInt(2) // Block difficulty for in-turn signatures
+	diffNoTurn    = big.NewInt(1) // Block difficulty for out-of-turn signatures
+	diffEmergency = big.NewInt(3) // Block difficulty for emergency mode signatures
 	// 100 native token
 	maxSystemBalance                  = new(uint256.Int).Mul(uint256.NewInt(100), uint256.NewInt(params.Ether))
 	verifyVoteAttestationErrorCounter = metrics.NewRegisteredCounter("parlia/verifyVoteAttestation/error", nil)
@@ -957,6 +960,32 @@ func (p *Parlia) verifySeal(chain consensus.ChainHeaderReader, header *types.Hea
 		p.recentHeaders.Add(key, header.Hash())
 	}
 
+	// Allow special blocks if blockchain had no new blocks for a while
+	emergencyBlock := p.isBlockchainStopped(chain)
+	if emergencyBlock {
+		log.Debug("Verifying emergency block", "block", header.Number, "miner", header.Coinbase)
+		// Get the time based slot number of the emergency block, so we don't get stuck
+		// if the mini validator in turn can't produce a block
+		slot, err := p.emergencyBlockSlot(chain)
+		if err != nil {
+			return err
+		}
+		// Only mini validator in turn can sign the emergency block
+		miniValidator, err := p.GetMiniValidatorInTurn(slot)
+		if err != nil {
+			return err
+		}
+		if miniValidator != signer {
+			return errUnauthorizedValidator(signer.String())
+		}
+		// Emergency block must have the correct difficulty
+		if emergencyBlock && header.Difficulty.Cmp(diffEmergency) != 0 {
+			return errWrongDifficulty
+		}
+		log.Info("Emergency block verified", "block", header.Number, "miner", header.Coinbase)
+		return nil
+	}
+
 	if _, ok := snap.Validators[signer]; !ok {
 		return errUnauthorizedValidator(signer.String())
 	}
@@ -967,6 +996,7 @@ func (p *Parlia) verifySeal(chain consensus.ChainHeaderReader, header *types.Hea
 
 	// Ensure that the difficulty corresponds to the turn-ness of the signer
 	if !p.fakeDiff {
+
 		inturn := snap.inturn(signer)
 		if inturn && header.Difficulty.Cmp(diffInTurn) != 0 {
 			return errWrongDifficulty
@@ -1710,6 +1740,47 @@ func (p *Parlia) Seal(chain consensus.ChainHeaderReader, block *types.Block, res
 		return err
 	}
 
+	// Check if it's an emergency block
+	if p.isBlockchainStopped(chain) {
+		log.Debug("Blockchain stopped, emergency block is needed")
+		// Allow non-validator nodes to produce special blocks
+		if !p.IsActiveValidatorAt(chain, header, nil) {
+			log.Debug("Sealing emergency block", "block", header.Number, "miner", header.Coinbase)
+			// Check if it's our turn to sign the emergency block
+			slot, err := p.emergencyBlockSlot(chain)
+			if err != nil {
+				return err
+			}
+			miniValidator, err := p.GetMiniValidatorInTurn(slot)
+			if err != nil {
+				return err
+			}
+			if miniValidator != val {
+				return errUnauthorizedValidator(val.String())
+			}
+
+			// Set special block parameters
+			header.Difficulty = diffEmergency
+
+			// Sign the block
+			signature, err := p.signFn(accounts.Account{Address: val}, accounts.MimetypeParlia, ParliaRLP(header, p.chainConfig.ChainID))
+			if err != nil {
+				log.Error("Sign for the block header failed when sealing", "err", err)
+				return err
+			}
+			copy(header.Extra[len(header.Extra)-extraSeal:], signature)
+
+			log.Info("Sealing emergency block", "block", header.Number, "miner", header.Coinbase)
+			// Send the block
+			select {
+			case results <- block.WithSeal(header):
+			default:
+				log.Warn("Sealing result is not read by miner", "sealhash", p.SealHash(header))
+			}
+			return nil
+		}
+	}
+
 	// Bail out if we're unauthorized to sign a block
 	if _, authorized := snap.Validators[val]; !authorized {
 		return errUnauthorizedValidator(val.String())
@@ -2407,4 +2478,88 @@ func applyMessage(
 // proposalKey build a key which is a combination of the block number and the proposer address.
 func proposalKey(header types.Header) string {
 	return header.ParentHash.String() + header.Coinbase.String()
+}
+
+// Add this method to the Parlia struct
+func (p *Parlia) isBlockchainStopped(chain consensus.ChainHeaderReader) bool {
+	currentHeader := chain.CurrentHeader()
+	if currentHeader == nil {
+		return false
+	}
+
+	// Check if the last block is too old
+	return time.Since(time.Unix(int64(currentHeader.Time), 0)).Seconds() > emergencyActivationInterval
+}
+
+// the slot number is the height of the block + number of skipped block intervals after emergency activation
+func (p *Parlia) emergencyBlockSlot(chain consensus.ChainHeaderReader) (uint64, error) {
+	currentHeader := chain.CurrentHeader()
+	if currentHeader == nil {
+		return 0, errUnknownBlock
+	}
+
+	timeSinceLastBlock := uint64(time.Since(time.Unix(int64(currentHeader.Time), 0)).Seconds())
+	if timeSinceLastBlock < emergencyActivationInterval {
+		return 0, errors.New("too soon for emergency block")
+	}
+
+	blockInterval, err := p.BlockInterval(chain, currentHeader)
+	if err != nil {
+		return 0, err
+	}
+
+	slot := (timeSinceLastBlock - emergencyActivationInterval) / blockInterval
+	return slot, nil
+}
+
+// Write emergency validator set to system contracts and to block header
+func (p *Parlia) writeEmergencyValidatorSet(chain consensus.ChainHeaderReader, header *types.Header) error {
+	// Get current mini validators for emergency mode
+	miniValidators, voteAddrs, err := p.getBackupValidatorsList(nil)
+	if err != nil {
+		log.Warn("Failed to get mini validators for emergency mode", "error", err)
+		// Fallback: use a default emergency validator set or return error
+		return fmt.Errorf("failed to get mini validators for emergency mode: %w", err)
+	}
+
+	if len(miniValidators) == 0 {
+		return errors.New("no mini validators available for emergency mode")
+	}
+
+	// Sort validators by address (following the pattern from prepareValidators)
+	sort.Sort(validatorsAscending(miniValidators))
+
+	// Write emergency validators to header extra data
+	// Reset extra data to vanity only, then add emergency validators
+	header.Extra = header.Extra[:extraVanity-nextForkHashSize]
+
+	// Add next fork hash
+	nextForkHash := forkid.NextForkHash(p.chainConfig, p.genesisHash, chain.GenesisHeader().Time, header.Number.Uint64(), header.Time)
+	header.Extra = append(header.Extra, nextForkHash[:]...)
+
+	// Add emergency validator set to header (following Luban format for consistency)
+	if p.chainConfig.IsLuban(header.Number) {
+		header.Extra = append(header.Extra, byte(len(miniValidators)))
+		for i, validator := range miniValidators {
+			header.Extra = append(header.Extra, validator.Bytes()...)
+			header.Extra = append(header.Extra, voteAddrs[i].Bytes()...)
+		}
+	} else {
+		// Pre-Luban format
+		for _, validator := range miniValidators {
+			header.Extra = append(header.Extra, validator.Bytes()...)
+		}
+	}
+
+	// Add extra seal space
+	header.Extra = append(header.Extra, make([]byte, extraSeal)...)
+
+	// header.SetMilliseconds()
+
+	log.Info("Emergency validator set written to header",
+		"block", header.Number,
+		"validators", len(miniValidators),
+		"emergency", true)
+
+	return nil
 }

@@ -393,10 +393,87 @@ func (p *Parlia) GetMiniValidatorAddress() common.Address {
 	return p.val
 }
 
+func (p *Parlia) GetMiniValidatorInfo() (common.Address, common.Address, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel() // cancel when we are finished consuming integers
+
+	// method
+	method := "getMiniValidatorVoteAddress"
+	data, err := p.miniValidatorABI.Pack(method)
+	if err != nil {
+		log.Error("Unable to pack tx for getMiniValidatorVoteAddress", "error", err)
+		return common.Address{}, common.Address{}, err
+	}
+	// call
+	msgData := (hexutil.Bytes)(data)
+	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
+	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
+	result, err := p.ethAPI.Call(ctx, ethapi.TransactionArgs{
+		Gas:  &gas,
+		To:   &toAddress,
+		Data: &msgData,
+	}, nil, nil, nil)
+	if err != nil {
+		return common.Address{}, common.Address{}, err
+	}
+
+	var voteAddr common.Address
+	if err := p.miniValidatorABI.UnpackIntoInterface(&voteAddr, method, result); err != nil {
+		return common.Address{}, common.Address{}, err
+	}
+
+	return p.val, voteAddr, nil
+}
+
 func (p *Parlia) GetMiniValidatorSet() ([]common.Address, error) {
 	valSet, _, err := p.getMiniValidatorSet(nil)
 	if err != nil {
 		return nil, err
 	}
 	return valSet, nil
+}
+
+func (p *Parlia) getBackupValidatorsList(blockNr *rpc.BlockNumberOrHash) ([]common.Address, []common.Address, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel() // cancel when we are finished consuming integers
+
+	// method
+	method := "getBackupValidatorsList"
+	data, err := p.miniValidatorABI.Pack(method)
+	if err != nil {
+		log.Error("Unable to pack tx for getBackupValidatorsList", "error", err)
+		return nil, nil, err
+	}
+	// call
+	msgData := (hexutil.Bytes)(data)
+	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
+	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
+	result, err := p.ethAPI.Call(ctx, ethapi.TransactionArgs{
+		Gas:  &gas,
+		To:   &toAddress,
+		Data: &msgData,
+	}, blockNr, nil, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	var backupValidators []common.Address
+	var voteAddrs []common.Address
+	if err := p.miniValidatorABI.UnpackIntoInterface(&[]interface{}{&backupValidators, &voteAddrs}, method, result); err != nil {
+		return nil, nil, err
+	}
+
+	log.Debug("getBackupValidatorsList", "backupValidators", backupValidators, "voteAddrs", voteAddrs)
+
+	if !slices.Contains(backupValidators, p.val) {
+		log.Debug("Adding yourself to the backup validator list")
+		backupValidators = append(backupValidators, p.val)
+		_, voteAddr, err := p.GetMiniValidatorInfo()
+		if err != nil {
+			return nil, nil, err
+		}
+		voteAddrs = append(voteAddrs, voteAddr)
+	}
+
+	return backupValidators, voteAddrs, nil
 }
