@@ -23,6 +23,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 
 	lru "github.com/hashicorp/golang-lru"
@@ -238,6 +239,10 @@ func (s *Snapshot) minerHistoryCheckLen() uint64 {
 	return (uint64(len(s.Validators))/2+1)*uint64(s.TurnLength) - 1
 }
 
+func (s *Snapshot) MinerHistoryCheckTimeMilli() int64 {
+	return int64(s.minerHistoryCheckLen() * uint64(s.BlockInterval))
+}
+
 func (s *Snapshot) countRecents() map[common.Address]uint8 {
 	leftHistoryBound := uint64(0) // the bound is excluded
 	checkHistoryLength := s.minerHistoryCheckLen()
@@ -270,6 +275,7 @@ func (s *Snapshot) SignRecently(validator common.Address) bool {
 }
 
 func (s *Snapshot) apply(headers []*types.Header, chain consensus.ChainHeaderReader, parents []*types.Header, chainConfig *params.ChainConfig) (*Snapshot, error) {
+	log.Trace("snapshot apply", "headers", headers)
 	// Allow passing in no headers for cleaner code
 	if len(headers) == 0 {
 		return s, nil
@@ -277,16 +283,20 @@ func (s *Snapshot) apply(headers []*types.Header, chain consensus.ChainHeaderRea
 	// Sanity check that the headers can be applied
 	for i := 0; i < len(headers)-1; i++ {
 		if headers[i+1].Number.Uint64() != headers[i].Number.Uint64()+1 {
+			log.Debug("snapshot apply", "error", errOutOfRangeChain)
 			return nil, errOutOfRangeChain
 		}
 		if !bytes.Equal(headers[i+1].ParentHash.Bytes(), headers[i].Hash().Bytes()) {
+			log.Debug("snapshot apply", "error", errBlockHashInconsistent)
 			return nil, errBlockHashInconsistent
 		}
 	}
 	if headers[0].Number.Uint64() != s.Number+1 {
+		log.Debug("snapshot apply", "error", errOutOfRangeChain)
 		return nil, errOutOfRangeChain
 	}
 	if !bytes.Equal(headers[0].ParentHash.Bytes(), s.Hash.Bytes()) {
+		log.Debug("snapshot apply", "error", errBlockHashInconsistent)
 		return nil, errBlockHashInconsistent
 	}
 	// Iterate through the headers and create a new snapshot
@@ -294,6 +304,7 @@ func (s *Snapshot) apply(headers []*types.Header, chain consensus.ChainHeaderRea
 
 	for _, header := range headers {
 		number := header.Number.Uint64()
+		log.Trace("snapshot applying header", "number", number, "hash", header.Hash())
 		// Delete the oldest validator from the recent list to allow it signing again
 		if limit := snap.minerHistoryCheckLen() + 1; number >= limit {
 			delete(snap.Recents, number-limit)
@@ -306,16 +317,35 @@ func (s *Snapshot) apply(headers []*types.Header, chain consensus.ChainHeaderRea
 		if err != nil {
 			return nil, err
 		}
-		if _, ok := snap.Validators[validator]; !ok {
+		if _, ok := snap.Validators[validator]; !ok && header.Difficulty.Cmp(diffEmergency) != 0 {
+			log.Debug("snapshot apply", "error", errUnauthorizedValidator(validator.String()))
 			return nil, errUnauthorizedValidator(validator.String())
 		}
 		if chainConfig.IsBohr(header.Number, header.Time) {
 			if snap.SignRecently(validator) {
-				return nil, errRecentlySigned
+				parentIndex := slices.IndexFunc(parents, func(i *types.Header) bool {
+					return i.Hash() == header.ParentHash
+				})
+				var parent *types.Header
+				if parentIndex > -1 {
+					parent = parents[parentIndex]
+				} else {
+					parent = chain.GetHeaderByHash(header.ParentHash)
+				}
+				if parent == nil {
+					return nil, errUnknownBlock
+				}
+				timeSinceLastBlock := int64(header.MilliTimestamp()) - int64(parent.MilliTimestamp())
+				log.Trace("snapshot apply", "timeSinceLastBlock", timeSinceLastBlock, "snap.MinerHistoryCheckTimeMilli()", snap.MinerHistoryCheckTimeMilli())
+				if timeSinceLastBlock < snap.MinerHistoryCheckTimeMilli() {
+					log.Debug("snapshot apply", "error", errRecentlySigned)
+					return nil, errRecentlySigned
+				}
 			}
 		} else {
 			for _, recent := range snap.Recents {
 				if recent == validator {
+					log.Debug("snapshot apply", "error", errRecentlySigned)
 					return nil, errRecentlySigned
 				}
 			}
@@ -332,18 +362,26 @@ func (s *Snapshot) apply(headers []*types.Header, chain consensus.ChainHeaderRea
 			snap.BlockInterval = lorentzBlockInterval
 		}
 		// change validator set
-		if number > 0 && number%epochLength == snap.minerHistoryCheckLen() {
+		if number > 0 && (number%epochLength == snap.minerHistoryCheckLen() || header.Difficulty.Cmp(diffEmergency) == 0) {
+			log.Trace("snapshot apply change validator set", "number", number, "epochLength", epochLength)
 			epochKey := math.MaxUint64 - header.Number.Uint64()/epochLength // impossible used as a block number
 			if chainConfig.IsBohr(header.Number, header.Time) {
 				// after switching the validator set, snap.Validators may become larger,
 				// then the unexpected second switch will happen, just skip it.
-				if _, ok := snap.Recents[epochKey]; ok {
+				if _, ok := snap.Recents[epochKey]; ok && header.Difficulty.Cmp(diffEmergency) != 0 {
+					log.Debug("snapshot apply skip on epoch block")
 					continue
 				}
 			}
 
-			checkpointHeader := FindAncientHeader(header, snap.minerHistoryCheckLen(), chain, parents)
+			var checkpointHeader *types.Header
+			if header.Difficulty.Cmp(diffEmergency) != 0 {
+				checkpointHeader = FindAncientHeader(header, snap.minerHistoryCheckLen(), chain, parents)
+			} else {
+				checkpointHeader = header
+			}
 			if checkpointHeader == nil {
+				log.Debug("snapshot apply", "error", consensus.ErrUnknownAncestor)
 				return nil, consensus.ErrUnknownAncestor
 			}
 
@@ -351,6 +389,7 @@ func (s *Snapshot) apply(headers []*types.Header, chain consensus.ChainHeaderRea
 			// get turnLength from headers and use that for new turnLength
 			turnLength, err := parseTurnLength(checkpointHeader, chainConfig, epochLength)
 			if err != nil {
+				log.Debug("snapshot apply", "error", err)
 				return nil, err
 			}
 			if turnLength != nil {
@@ -361,6 +400,7 @@ func (s *Snapshot) apply(headers []*types.Header, chain consensus.ChainHeaderRea
 			// get validators from headers and use that for new validator set
 			newValArr, voteAddrs, err := parseValidators(checkpointHeader, chainConfig, epochLength)
 			if err != nil {
+				log.Debug("snapshot apply", "error", err)
 				return nil, err
 			}
 			newVals := make(map[common.Address]*ValidatorInfo, len(newValArr))
@@ -523,7 +563,7 @@ func parseValidators(header *types.Header, chainConfig *params.ChainConfig, epoc
 }
 
 func parseTurnLength(header *types.Header, chainConfig *params.ChainConfig, epochLength uint64) (*uint8, error) {
-	if header.Number.Uint64()%epochLength != 0 ||
+	if (header.Number.Uint64()%epochLength != 0 && header.Difficulty.Cmp(diffEmergency) != 0) ||
 		!chainConfig.IsBohr(header.Number, header.Time) {
 		return nil, nil
 	}

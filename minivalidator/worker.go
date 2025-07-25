@@ -121,10 +121,11 @@ func newWorker(config *minivalidatorconfig.Config, engine consensus.Engine, eth 
 	log.Trace("Subscribing to chain head event")
 	worker.chainHeadSub = eth.BlockChain().SubscribeFinalizedHeaderEvent(worker.chainHeadCh)
 
-	worker.wg.Add(3)
+	worker.wg.Add(4)
 	go worker.miniValidatorLoop()
 	go worker.longScanLoop()
 	go worker.skippedBlocksLoop()
+	go worker.emergencyWatcher()
 
 	// Submit first work to initialize pending state.
 	if init {
@@ -220,7 +221,7 @@ func (w *worker) miniValidatorLoop() {
 				continue
 			}
 			go w.checkSkippedBlocks(head.Header.Number.Uint64())
-			miniValidatorInTurn, err := parlia.GetMiniValidatorInTurn(head.Header.Number.Uint64())
+			miniValidatorInTurn, err := parlia.GetMiniValidatorInTurn(head.Header.Hash(), head.Header.Number.Uint64())
 			if err != nil {
 				log.Error("Failed to get mini validator in turn", "err", err)
 				continue
@@ -540,6 +541,51 @@ func (w *worker) skippedBlocksLoop() {
 					w.skippedBlocksCh <- resubmitSkipped
 				}()
 			}
+		}
+	}
+}
+
+// Watches for emergency mode and starts the emergency block miner
+func (w *worker) emergencyWatcher() {
+	defer w.wg.Done()
+
+	// Wait for the worker to start running
+	for !w.isRunning() {
+		select {
+		case <-w.exitCh:
+			return
+		case <-time.After(time.Second):
+			// Check again after 1 second
+		}
+	}
+
+	parlia, ok := w.engine.(*parlia.Parlia)
+	if !ok {
+		log.Error("Engine is not a Parlia")
+		return
+	}
+
+	log.Info("Starting emergency watcher")
+
+	ticker := time.NewTicker(3 * time.Second) // Scan every 5 seconds
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-w.exitCh:
+			log.Trace("Emergency watcher exiting")
+			return
+		case <-ticker.C:
+			if !w.isRunning() {
+				continue
+			}
+
+			if parlia.CheckEmergencyMode(w.chain) {
+				log.Info("Activating emergency block miner")
+				w.eth.StartEmergencyBlockMiner(parlia.GetMiniValidatorAddress())
+			}
+
+			ticker.Reset(3 * time.Second)
 		}
 	}
 }

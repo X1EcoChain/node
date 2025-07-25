@@ -1750,6 +1750,69 @@ const validatorSetABI = `
   },
   {
     "type": "function",
+    "name": "backupValidatorsList",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "consensusAddress",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "feeAddress",
+        "type": "address",
+        "internalType": "address payable"
+      },
+      {
+        "name": "BBCFeeAddress",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "votingPower",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "jailed",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "incoming",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "backupVoteAddrsList",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes",
+        "internalType": "bytes"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "bscChainID",
     "inputs": [],
     "outputs": [
@@ -1792,6 +1855,13 @@ const validatorSetABI = `
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "clearEmergencyModeData",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -1968,6 +2038,24 @@ const validatorSetABI = `
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "getCurrentAndBackupValidators",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address[]",
+        "internalType": "address[]"
+      },
+      {
+        "name": "",
+        "type": "address[]",
+        "internalType": "address[]"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -2383,6 +2471,13 @@ const validatorSetABI = `
         "internalType": "address[]"
       }
     ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "resubmitBackupValidators",
+    "inputs": [],
     "outputs": [],
     "stateMutability": "nonpayable"
   },
