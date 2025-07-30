@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sort"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -37,6 +38,9 @@ const (
 
 	// the size of batch to lookup skipped blocks via one evm call
 	skippedBlocksBatchSize = 20
+
+	// the maximum depth of the historical skipped blocks to scan
+	maxHistoricalScanDepth = 256
 )
 
 const (
@@ -203,6 +207,7 @@ func (w *worker) miniValidatorLoop() {
 			timestamp = time.Now().Unix()
 
 		case head := <-w.chainHeadCh:
+			startTime := time.Now()
 			log.Trace("Received chain head event", "number", head.Header.Number.Uint64(), "hash", head.Header.Hash())
 			if !w.isRunning() {
 				continue
@@ -247,8 +252,8 @@ func (w *worker) miniValidatorLoop() {
 				log.Error("Failed to submit validation", "err", err)
 				continue
 			}
-			log.Info("Submitted validation", "txHash", txHash, "blockNumber", block.Number(), "blockHash", block.Hash())
-			// commit(commitInterruptNewHead)
+			timeTaken := time.Since(startTime)
+			log.Info("Submitted validation", "txHash", txHash, "blockNumber", block.Number(), "blockHash", block.Hash(), "timeTaken", common.PrettyDuration(timeTaken))
 
 		case interval := <-w.resubmitIntervalCh:
 			log.Info("Mini validator recommit interval update", "from", minRecommit, "to", interval)
@@ -266,6 +271,7 @@ func (w *worker) miniValidatorLoop() {
 }
 
 func (w *worker) checkSkippedBlocks(currentBlock uint64) {
+	startTime := time.Now()
 	parlia, ok := w.engine.(*parlia.Parlia)
 	if !ok {
 		log.Error("Engine is not a Parlia")
@@ -290,8 +296,9 @@ func (w *worker) checkSkippedBlocks(currentBlock uint64) {
 		return
 	}
 
+	timeTaken := time.Since(startTime)
 	if len(skippedBlocks) > 0 {
-		log.Info("Found skipped blocks", "blocks", skippedBlocks)
+		log.Info("Found skipped blocks", "blocks", skippedBlocks, "timeTaken", common.PrettyDuration(timeTaken))
 		w.skippedBlocksCh <- skippedBlocks
 	} else {
 		log.Debug("No skipped blocks found", "from", fromBlock, "to", toBlock)
@@ -329,9 +336,15 @@ func (w *worker) longScanLoop() {
 		return
 	}
 	currentBlock -= 1
+	// maximum supported scan depth is 256 due to solidity blockhash limitations
+	scanDepth := int64(w.config.SkippedBlocksScanDepth)
+	if scanDepth > maxHistoricalScanDepth {
+		log.Warn("Maximum supported scan depth is 256, switching to it", "requested", scanDepth)
+		scanDepth = maxHistoricalScanDepth
+	}
 	var stopScanAt int64
-	if currentBlock > int64(w.config.SkippedBlocksScanDepth) {
-		stopScanAt = currentBlock - int64(w.config.SkippedBlocksScanDepth)
+	if currentBlock > scanDepth {
+		stopScanAt = currentBlock - scanDepth
 	} else {
 		stopScanAt = 0
 	}
@@ -399,6 +412,12 @@ func (w *worker) longScanLoop() {
 				skippedBlocksToSubmit := []rpc.BlockNumber{}
 				for _, blockNum := range skippedBlocks {
 					if blockNum <= 0 {
+						continue
+					}
+
+					// Skip the block if it's too old
+					if blockNum < rpc.BlockNumber(currentBlock-maxHistoricalScanDepth) {
+						log.Debug("Historical block is too old to validate", "blockNum", blockNum)
 						continue
 					}
 
@@ -487,9 +506,27 @@ func (w *worker) skippedBlocksLoop() {
 				log.Error("Engine is not a Parlia")
 				continue
 			}
+			// sort and deduplicate the skipped blocks
+			sort.Slice(skippedBlocks, func(i, j int) bool {
+				return skippedBlocks[i] < skippedBlocks[j]
+			})
+			skippedBlocks = slices.Compact(skippedBlocks)
 			log.Debug("Got skipped blocks to validate", "blocks", skippedBlocks)
 			resubmitSkipped := []rpc.BlockNumber{}
 			for _, blockNum := range skippedBlocks {
+				startTime := time.Now()
+				// Re-check the block status
+				skippedBlocks, err := parlia.LookupSkippedBlocks(
+					rpc.BlockNumber(blockNum),
+					rpc.BlockNumber(blockNum+1),
+					1)
+				if err != nil {
+					log.Error("Failed to check skipped block status", "err", err)
+				}
+				if len(skippedBlocks) <= 0 || skippedBlocks[0] != blockNum {
+					log.Debug("Recently skipped block status changed, no need to validate it", "blockNum", blockNum)
+					continue
+				}
 				// Check if out turn to validate this block
 				miniValidatorsInTurn, err := parlia.GetMiniValidatorsInTurnForSkippedBlock(uint64(blockNum))
 				if err != nil {
@@ -497,6 +534,9 @@ func (w *worker) skippedBlocksLoop() {
 						"blockNum", int64(blockNum), "err", err)
 					continue
 				}
+				// log.Debug("Mini validators in turn for skipped block", "blockNum", blockNum, "miniValidatorsInTurn", miniValidatorsInTurn, "current", parlia.GetMiniValidatorAddress())
+				//wouldBeInTurn, err := parlia.GetMiniValidatorInTurn(w.chain.CurrentBlock().Hash(), uint64(blockNum))
+				// log.Debug("In turn if no skipped blocks", "wouldBeInTurn", wouldBeInTurn, "err", err)
 
 				if !slices.Contains(miniValidatorsInTurn, parlia.GetMiniValidatorAddress()) {
 					log.Debug("Not our turn for skipped block", "blockNum", blockNum)
@@ -531,11 +571,13 @@ func (w *worker) skippedBlocksLoop() {
 					continue
 				}
 
+				timeTaken := time.Since(startTime)
 				log.Info("Submitted recently skipped validation",
-					"txHash", txHash, "blockNumber", int64(blockNum), "blockHash", block.Hash())
+					"txHash", txHash, "blockNumber", int64(blockNum), "blockHash", block.Hash(), "timeTaken", common.PrettyDuration(timeTaken))
 			}
 			if len(resubmitSkipped) > 0 {
 				go func() {
+					log.Debug("We have skipped blocks to resubmit after 3 seconds", "blocks", resubmitSkipped)
 					time.Sleep(3 * time.Second)
 					w.skippedBlocksCh <- resubmitSkipped
 				}()
