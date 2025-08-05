@@ -492,6 +492,8 @@ func (w *worker) longScanLoop() {
 func (w *worker) skippedBlocksLoop() {
 	defer w.wg.Done()
 
+	// Map to store already validated blocks
+	skippedBlocksCache := make(map[rpc.BlockNumber]bool)
 	for {
 		select {
 		case <-w.exitCh:
@@ -514,6 +516,10 @@ func (w *worker) skippedBlocksLoop() {
 			log.Debug("Got skipped blocks to validate", "blocks", skippedBlocks)
 			resubmitSkipped := []rpc.BlockNumber{}
 			for _, blockNum := range skippedBlocks {
+				if skippedBlocksCache[blockNum] {
+					log.Debug("Skipped block already validated", "blockNum", blockNum)
+					continue
+				}
 				startTime := time.Now()
 				// Re-check the block status
 				skippedBlocks, err := parlia.LookupSkippedBlocks(
@@ -574,6 +580,7 @@ func (w *worker) skippedBlocksLoop() {
 				timeTaken := time.Since(startTime)
 				log.Info("Submitted recently skipped validation",
 					"txHash", txHash, "blockNumber", int64(blockNum), "blockHash", block.Hash(), "timeTaken", common.PrettyDuration(timeTaken))
+				skippedBlocksCache[blockNum] = true
 			}
 			if len(resubmitSkipped) > 0 {
 				go func() {
@@ -581,6 +588,13 @@ func (w *worker) skippedBlocksLoop() {
 					time.Sleep(3 * time.Second)
 					w.skippedBlocksCh <- resubmitSkipped
 				}()
+			}
+			lastSupportedBlock := w.chain.CurrentBlock().Number.Int64() - maxHistoricalScanDepth
+			for blockNum := range skippedBlocksCache {
+				if blockNum < rpc.BlockNumber(lastSupportedBlock) {
+					log.Debug("Dropping skipped block from cache, too old to validate", "blockNum", blockNum, "lastSupportedBlock", lastSupportedBlock)
+					delete(skippedBlocksCache, blockNum)
+				}
 			}
 		}
 	}

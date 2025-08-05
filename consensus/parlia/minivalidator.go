@@ -309,7 +309,8 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 		MaxPriorityFeePerGas: (*hexutil.Big)(big.NewInt(0)),
 	}
 
-	estimateGas, err := p.ethAPI.EstimateGas(context.Background(), txArgs, nil, nil, nil)
+	blockNr := rpc.BlockNumberOrHashWithNumber(rpc.PendingBlockNumber)
+	estimateGas, err := p.ethAPI.EstimateGas(context.Background(), txArgs, &blockNr, nil, nil)
 	if err != nil {
 		log.Error("Unable to estimate gas for commitValidation", "error", err)
 		// Trace call on error
@@ -364,11 +365,12 @@ func (p *Parlia) LookupSkippedBlocks(blockFrom rpc.BlockNumber, blockTo rpc.Bloc
 		}
 		msgData := (hexutil.Bytes)(data)
 
+		blockNr := rpc.BlockNumberOrHashWithNumber(rpc.PendingBlockNumber)
 		result, err := p.ethAPI.Call(ctx, ethapi.TransactionArgs{
 			Gas:  &gas,
 			To:   &toAddress,
 			Data: &msgData,
-		}, nil, nil, nil)
+		}, &blockNr, nil, nil)
 
 		if err != nil {
 			log.Error("Unable to call getSkippedValidations", "error", err)
