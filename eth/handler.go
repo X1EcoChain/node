@@ -383,7 +383,7 @@ func (h *handler) runEthPeer(peer *eth.Peer, handler eth.Handler) error {
 	}
 	bsc, err := h.peers.waitBscExtension(peer)
 	if err != nil {
-		peer.Log().Error("Bsc extension barrier failed", "err", err)
+		peer.Log().Error("X1Eco extension barrier failed", "err", err)
 		return err
 	}
 
@@ -585,7 +585,7 @@ func (h *handler) runBscExtension(peer *bsc.Peer, handler bsc.Handler) error {
 				bsc.EgressRegistrationErrorMeter.Mark(1)
 			}
 		}
-		peer.Log().Error("Bsc extension registration failed", "err", err, "name", peer.Name())
+		peer.Log().Error("X1Eco extension registration failed", "err", err, "name", peer.Name())
 		return err
 	}
 	return handler(peer)
