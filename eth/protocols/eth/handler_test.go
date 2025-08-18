@@ -675,7 +675,7 @@ func TestHandleNewBlock(t *testing.T) {
 		},
 		{
 			Name:    "bsc",
-			Version: bsc.Bsc1,
+			Version: bsc.X1Eco1,
 		},
 	}
 	caps := []p2p.Cap{
@@ -685,7 +685,7 @@ func TestHandleNewBlock(t *testing.T) {
 		},
 		{
 			Name:    "bsc",
-			Version: bsc.Bsc1,
+			Version: bsc.X1Eco1,
 		},
 	}
 	// Create a source handler to send messages through and a sink peer to receive them

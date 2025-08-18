@@ -69,7 +69,7 @@ func testSendVotes(t *testing.T, protocol uint) {
 		},
 		{
 			Name:    "bsc",
-			Version: bsc.Bsc1,
+			Version: bsc.X1Eco1,
 		},
 	}
 	caps := []p2p.Cap{
@@ -79,7 +79,7 @@ func testSendVotes(t *testing.T, protocol uint) {
 		},
 		{
 			Name:    "bsc",
-			Version: bsc.Bsc1,
+			Version: bsc.X1Eco1,
 		},
 	}
 
@@ -97,8 +97,8 @@ func testSendVotes(t *testing.T, protocol uint) {
 	defer p2pBscSrc.Close()
 	defer p2pBscSink.Close()
 
-	localBsc := bsc.NewPeer(bsc.Bsc1, p2p.NewPeerWithProtocols(enode.ID{1}, protos, "", caps), p2pBscSrc)
-	remoteBsc := bsc.NewPeer(bsc.Bsc1, p2p.NewPeerWithProtocols(enode.ID{3}, protos, "", caps), p2pBscSink)
+	localBsc := bsc.NewPeer(bsc.X1Eco1, p2p.NewPeerWithProtocols(enode.ID{1}, protos, "", caps), p2pBscSrc)
+	remoteBsc := bsc.NewPeer(bsc.X1Eco1, p2p.NewPeerWithProtocols(enode.ID{3}, protos, "", caps), p2pBscSink)
 	defer localBsc.Close()
 	defer remoteBsc.Close()
 
@@ -171,7 +171,7 @@ func testRecvVotes(t *testing.T, protocol uint) {
 		},
 		{
 			Name:    "bsc",
-			Version: bsc.Bsc1,
+			Version: bsc.X1Eco1,
 		},
 	}
 	caps := []p2p.Cap{
@@ -181,7 +181,7 @@ func testRecvVotes(t *testing.T, protocol uint) {
 		},
 		{
 			Name:    "bsc",
-			Version: bsc.Bsc1,
+			Version: bsc.X1Eco1,
 		},
 	}
 
@@ -199,8 +199,8 @@ func testRecvVotes(t *testing.T, protocol uint) {
 	defer p2pBscSrc.Close()
 	defer p2pBscSink.Close()
 
-	localBsc := bsc.NewPeer(bsc.Bsc1, p2p.NewPeerWithProtocols(enode.ID{1}, protos, "", caps), p2pBscSrc)
-	remoteBsc := bsc.NewPeer(bsc.Bsc1, p2p.NewPeerWithProtocols(enode.ID{3}, protos, "", caps), p2pBscSink)
+	localBsc := bsc.NewPeer(bsc.X1Eco1, p2p.NewPeerWithProtocols(enode.ID{1}, protos, "", caps), p2pBscSrc)
+	remoteBsc := bsc.NewPeer(bsc.X1Eco1, p2p.NewPeerWithProtocols(enode.ID{3}, protos, "", caps), p2pBscSink)
 	defer localBsc.Close()
 	defer remoteBsc.Close()
 

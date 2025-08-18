@@ -798,7 +798,7 @@ const validatorSetABIBeforeLuban = `
     },
     {
       "inputs": [],
-      "name": "bscChainID",
+      "name": "x1ecoChainId",
       "outputs": [
         {
           "internalType": "uint16",
@@ -1399,32 +1399,6 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "BC_FUSION_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "BIND_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "BLOCK_FEES_RATIO_SCALE",
     "inputs": [],
     "outputs": [
@@ -1464,111 +1438,7 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "CROSS_CHAIN_CONTRACT_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "CROSS_STAKE_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "DUSTY_INCOMING",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "ERROR_FAIL_CHECK_VALIDATORS",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint32",
-        "internalType": "uint32"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "ERROR_FAIL_DECODE",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint32",
-        "internalType": "uint32"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "ERROR_LEN_OF_VAL_MISMATCH",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint32",
-        "internalType": "uint32"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "ERROR_RELAYFEE_TOO_LARGE",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint32",
-        "internalType": "uint32"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "ERROR_UNKNOWN_PACKAGE_TYPE",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint32",
-        "internalType": "uint32"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "EXPIRE_TIME_SECOND_GAP",
+    "name": "EPOCH",
     "inputs": [],
     "outputs": [
       {
@@ -1594,19 +1464,6 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "GOV_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "GOV_HUB_ADDR",
     "inputs": [],
     "outputs": [
@@ -1621,19 +1478,6 @@ const validatorSetABI = `
   {
     "type": "function",
     "name": "GOV_TOKEN_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "INCENTIVIZE_ADDR",
     "inputs": [],
     "outputs": [
       {
@@ -1685,6 +1529,32 @@ const validatorSetABI = `
   },
   {
     "type": "function",
+    "name": "INIT_MINI_VALIDATOR_RATIO",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "INIT_NUM_OF_BACKUP_VALIDATORS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "INIT_NUM_OF_CABINETS",
     "inputs": [],
     "outputs": [
@@ -1724,45 +1594,6 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "JAIL_MESSAGE_TYPE",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "LIGHT_CLIENT_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "MAX_NUM_OF_VALIDATORS",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "MAX_SYSTEM_REWARD_BALANCE",
     "inputs": [],
     "outputs": [
@@ -1776,20 +1607,7 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "PRECISION",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "RELAYERHUB_CONTRACT_ADDR",
+    "name": "MINI_VALIDATOR_CONTRACT_ADDR",
     "inputs": [],
     "outputs": [
       {
@@ -1802,13 +1620,13 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "SLASH_CHANNELID",
+    "name": "OWNER_ADDR",
     "inputs": [],
     "outputs": [
       {
         "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "stateMutability": "view"
@@ -1841,7 +1659,7 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "STAKE_HUB_ADDR",
+    "name": "STAKE_CREDIT_MINI_ADDR",
     "inputs": [],
     "outputs": [
       {
@@ -1854,20 +1672,7 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "STAKING_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "STAKING_CONTRACT_ADDR",
+    "name": "STAKE_HUB_ADDR",
     "inputs": [],
     "outputs": [
       {
@@ -1906,84 +1711,6 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "TOKEN_HUB_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "TOKEN_MANAGER_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "TOKEN_RECOVER_PORTAL_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "TRANSFER_IN_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "TRANSFER_OUT_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "VALIDATORS_UPDATE_MESSAGE_TYPE",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "VALIDATOR_CONTRACT_ADDR",
     "inputs": [],
     "outputs": [
@@ -1994,6 +1721,19 @@ const validatorSetABI = `
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "addToValidatorWhitelist",
+    "inputs": [
+      {
+        "name": "_consensusAddrs",
+        "type": "address[]",
+        "internalType": "address[]"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -2010,13 +1750,63 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "bscChainID",
-    "inputs": [],
+    "name": "backupValidatorsList",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "consensusAddress",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "feeAddress",
+        "type": "address",
+        "internalType": "address payable"
+      },
+      {
+        "name": "BBCFeeAddress",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "votingPower",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "jailed",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "incoming",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "backupVoteAddrsList",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
     "outputs": [
       {
         "name": "",
-        "type": "uint16",
-        "internalType": "uint16"
+        "type": "bytes",
+        "internalType": "bytes"
       }
     ],
     "stateMutability": "view"
@@ -2030,19 +1820,6 @@ const validatorSetABI = `
         "name": "",
         "type": "uint256",
         "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "burnRatioInitialized",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "bool",
-        "internalType": "bool"
       }
     ],
     "stateMutability": "view"
@@ -2065,6 +1842,13 @@ const validatorSetABI = `
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "clearEmergencyModeData",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -2181,6 +1965,29 @@ const validatorSetABI = `
   },
   {
     "type": "function",
+    "name": "emergencyUpdateValidatorSet",
+    "inputs": [
+      {
+        "name": "_consensusAddrs",
+        "type": "address[]",
+        "internalType": "address[]"
+      },
+      {
+        "name": "_votingPowers",
+        "type": "uint64[]",
+        "internalType": "uint64[]"
+      },
+      {
+        "name": "_voteAddrs",
+        "type": "bytes[]",
+        "internalType": "bytes[]"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "enterMaintenance",
     "inputs": [],
     "outputs": [],
@@ -2218,6 +2025,24 @@ const validatorSetABI = `
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "getCurrentAndBackupValidators",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address[]",
+        "internalType": "address[]"
+      },
+      {
+        "name": "",
+        "type": "address[]",
+        "internalType": "address[]"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -2294,17 +2119,30 @@ const validatorSetABI = `
     "stateMutability": "view"
   },
   {
+    "type": "function",
+    "name": "getNumOfBackupValidators",
     "inputs": [],
-    "name": "getTurnLength",
     "outputs": [
       {
-        "internalType": "uint256",
         "name": "",
-        "type": "uint256"
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
-    "stateMutability": "view",
-    "type": "function"
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getTurnLength",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -2331,66 +2169,6 @@ const validatorSetABI = `
       }
     ],
     "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "handleAckPackage",
-    "inputs": [
-      {
-        "name": "channelId",
-        "type": "uint8",
-        "internalType": "uint8"
-      },
-      {
-        "name": "msgBytes",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "handleFailAckPackage",
-    "inputs": [
-      {
-        "name": "channelId",
-        "type": "uint8",
-        "internalType": "uint8"
-      },
-      {
-        "name": "msgBytes",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "handleSynPackage",
-    "inputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      },
-      {
-        "name": "msgBytes",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "responsePayload",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -2471,6 +2249,19 @@ const validatorSetABI = `
   },
   {
     "type": "function",
+    "name": "lastEmergencyBlockHeight",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "maintainSlashScale",
     "inputs": [],
     "outputs": [
@@ -2523,6 +2314,19 @@ const validatorSetABI = `
   },
   {
     "type": "function",
+    "name": "miniValidatorRatio",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "misdemeanor",
     "inputs": [
       {
@@ -2533,6 +2337,19 @@ const validatorSetABI = `
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "numOfBackupValidators",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -2563,6 +2380,19 @@ const validatorSetABI = `
   {
     "type": "function",
     "name": "numOfMaintaining",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "numOfWhitelistedValidators",
     "inputs": [],
     "outputs": [
       {
@@ -2620,12 +2450,12 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "removeTmpMigratedValidator",
+    "name": "removeFromValidatorWhitelist",
     "inputs": [
       {
-        "name": "validator",
-        "type": "address",
-        "internalType": "address"
+        "name": "_consensusAddrs",
+        "type": "address[]",
+        "internalType": "address[]"
       }
     ],
     "outputs": [],
@@ -2633,7 +2463,27 @@ const validatorSetABI = `
   },
   {
     "type": "function",
-    "name": "systemRewardRatio",
+    "name": "resubmitBackupValidators",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "systemRewardAntiMEVRatio",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "systemRewardBaseRatio",
     "inputs": [],
     "outputs": [
       {
@@ -2647,6 +2497,19 @@ const validatorSetABI = `
   {
     "type": "function",
     "name": "totalInComing",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "turnLength",
     "inputs": [],
     "outputs": [
       {
@@ -2723,6 +2586,38 @@ const validatorSetABI = `
         "name": "voteAddress",
         "type": "bytes",
         "internalType": "bytes"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "validatorWhitelist",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "x1ecoChainId",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint16",
+        "internalType": "uint16"
       }
     ],
     "stateMutability": "view"
@@ -2890,6 +2785,19 @@ const validatorSetABI = `
         "indexed": true,
         "internalType": "address"
       },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "miniValidatorReward",
+    "inputs": [
       {
         "name": "amount",
         "type": "uint256",
@@ -3085,32 +2993,6 @@ const slashABI = `
 [
   {
     "type": "function",
-    "name": "BC_FUSION_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "BIND_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "CODE_OK",
     "inputs": [],
     "outputs": [
@@ -3124,32 +3006,6 @@ const slashABI = `
   },
   {
     "type": "function",
-    "name": "CROSS_CHAIN_CONTRACT_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "CROSS_STAKE_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "DECREASE_RATE",
     "inputs": [],
     "outputs": [
@@ -3157,19 +3013,6 @@ const slashABI = `
         "name": "",
         "type": "uint256",
         "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "ERROR_FAIL_DECODE",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint32",
-        "internalType": "uint32"
       }
     ],
     "stateMutability": "view"
@@ -3202,19 +3045,6 @@ const slashABI = `
   },
   {
     "type": "function",
-    "name": "GOV_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "GOV_HUB_ADDR",
     "inputs": [],
     "outputs": [
@@ -3229,19 +3059,6 @@ const slashABI = `
   {
     "type": "function",
     "name": "GOV_TOKEN_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "INCENTIVIZE_ADDR",
     "inputs": [],
     "outputs": [
       {
@@ -3280,7 +3097,7 @@ const slashABI = `
   },
   {
     "type": "function",
-    "name": "LIGHT_CLIENT_ADDR",
+    "name": "MINI_VALIDATOR_CONTRACT_ADDR",
     "inputs": [],
     "outputs": [
       {
@@ -3306,26 +3123,13 @@ const slashABI = `
   },
   {
     "type": "function",
-    "name": "RELAYERHUB_CONTRACT_ADDR",
+    "name": "OWNER_ADDR",
     "inputs": [],
     "outputs": [
       {
         "name": "",
         "type": "address",
         "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "SLASH_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
       }
     ],
     "stateMutability": "view"
@@ -3358,7 +3162,7 @@ const slashABI = `
   },
   {
     "type": "function",
-    "name": "STAKE_HUB_ADDR",
+    "name": "STAKE_CREDIT_MINI_ADDR",
     "inputs": [],
     "outputs": [
       {
@@ -3371,20 +3175,7 @@ const slashABI = `
   },
   {
     "type": "function",
-    "name": "STAKING_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "STAKING_CONTRACT_ADDR",
+    "name": "STAKE_HUB_ADDR",
     "inputs": [],
     "outputs": [
       {
@@ -3423,71 +3214,6 @@ const slashABI = `
   },
   {
     "type": "function",
-    "name": "TOKEN_HUB_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "TOKEN_MANAGER_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "TOKEN_RECOVER_PORTAL_ADDR",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "TRANSFER_IN_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "TRANSFER_OUT_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "VALIDATOR_CONTRACT_ADDR",
     "inputs": [],
     "outputs": [
@@ -3514,20 +3240,14 @@ const slashABI = `
   },
   {
     "type": "function",
-    "name": "bscChainID",
+    "name": "clean",
     "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint16",
-        "internalType": "uint16"
-      }
-    ],
-    "stateMutability": "view"
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
-    "name": "clean",
+    "name": "cleanMiniValidator",
     "inputs": [],
     "outputs": [],
     "stateMutability": "nonpayable"
@@ -3545,6 +3265,34 @@ const slashABI = `
         "name": "count",
         "type": "uint256",
         "internalType": "uint256"
+      },
+      {
+        "name": "shouldRevert",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "downtimeSlashMini",
+    "inputs": [
+      {
+        "name": "miniValidator",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "count",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "shouldRevert",
+        "type": "bool",
+        "internalType": "bool"
       }
     ],
     "outputs": [],
@@ -3646,66 +3394,6 @@ const slashABI = `
   },
   {
     "type": "function",
-    "name": "handleAckPackage",
-    "inputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      },
-      {
-        "name": "msgBytes",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "handleFailAckPackage",
-    "inputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      },
-      {
-        "name": "",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "handleSynPackage",
-    "inputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      },
-      {
-        "name": "",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
     "name": "indicators",
     "inputs": [
       {
@@ -3742,6 +3430,54 @@ const slashABI = `
   },
   {
     "type": "function",
+    "name": "miniValidatorIndicators",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "height",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "count",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "exist",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "miniValidators",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "misdemeanorThreshold",
     "inputs": [],
     "outputs": [
@@ -3756,6 +3492,19 @@ const slashABI = `
   {
     "type": "function",
     "name": "previousHeight",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "previousHeightMini",
     "inputs": [],
     "outputs": [
       {
@@ -3785,6 +3534,19 @@ const slashABI = `
     "inputs": [
       {
         "name": "validator",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "slashMiniValidator",
+    "inputs": [
+      {
+        "name": "miniValidator",
         "type": "address",
         "internalType": "address"
       }
@@ -3932,6 +3694,19 @@ const slashABI = `
     "stateMutability": "view"
   },
   {
+    "type": "function",
+    "name": "x1ecoChainId",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint16",
+        "internalType": "uint16"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
     "type": "event",
     "name": "crashResponse",
     "inputs": [],
@@ -3996,6 +3771,19 @@ const slashABI = `
   },
   {
     "type": "event",
+    "name": "miniValidatorSlashed",
+    "inputs": [
+      {
+        "name": "miniValidator",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "paramChange",
     "inputs": [
       {
@@ -4047,19 +3835,6 @@ const stakeABI = `
   {
     "type": "receive",
     "stateMutability": "payable"
-  },
-  {
-    "type": "function",
-    "name": "BC_FUSION_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -4115,19 +3890,6 @@ const stakeABI = `
   },
   {
     "type": "function",
-    "name": "STAKING_CHANNELID",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "addToBlackList",
     "inputs": [
       {
@@ -4138,6 +3900,25 @@ const stakeABI = `
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "agentToOperator",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -4494,6 +4275,38 @@ const stakeABI = `
   },
   {
     "type": "function",
+    "name": "getProtector",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getValidatorAgent",
+    "inputs": [
+      {
+        "name": "operatorAddress",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "getValidatorBasicInfo",
     "inputs": [
       {
@@ -4701,7 +4514,7 @@ const stakeABI = `
   },
   {
     "type": "function",
-    "name": "getValidatorTotalPooledBNBRecord",
+    "name": "getValidatorTotalPooledX1Record",
     "inputs": [
       {
         "name": "operatorAddress",
@@ -4712,6 +4525,25 @@ const stakeABI = `
         "name": "index",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getValidatorUpdateTime",
+    "inputs": [
+      {
+        "name": "operatorAddress",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "outputs": [
@@ -4778,70 +4610,23 @@ const stakeABI = `
   },
   {
     "type": "function",
-    "name": "handleAckPackage",
-    "inputs": [
-      {
-        "name": "channelId",
-        "type": "uint8",
-        "internalType": "uint8"
-      },
-      {
-        "name": "msgBytes",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "handleFailAckPackage",
-    "inputs": [
-      {
-        "name": "channelId",
-        "type": "uint8",
-        "internalType": "uint8"
-      },
-      {
-        "name": "msgBytes",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "handleSynPackage",
-    "inputs": [
-      {
-        "name": "",
-        "type": "uint8",
-        "internalType": "uint8"
-      },
-      {
-        "name": "msgBytes",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
     "name": "initialize",
     "inputs": [],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "isDelegationEnabled",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -4897,7 +4682,7 @@ const stakeABI = `
   },
   {
     "type": "function",
-    "name": "minDelegationBNBChange",
+    "name": "minDelegationX1Change",
     "inputs": [],
     "outputs": [
       {
@@ -4910,7 +4695,7 @@ const stakeABI = `
   },
   {
     "type": "function",
-    "name": "minSelfDelegationBNB",
+    "name": "minSelfDelegationX1",
     "inputs": [],
     "outputs": [
       {
@@ -5079,6 +4864,19 @@ const stakeABI = `
   },
   {
     "type": "function",
+    "name": "updateAgent",
+    "inputs": [
+      {
+        "name": "newAgent",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "updateParam",
     "inputs": [
       {
@@ -5135,6 +4933,31 @@ const stakeABI = `
   },
   {
     "type": "event",
+    "name": "AgentChanged",
+    "inputs": [
+      {
+        "name": "operatorAddress",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "oldAgent",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "newAgent",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "BlackListed",
     "inputs": [
       {
@@ -5163,7 +4986,7 @@ const stakeABI = `
         "internalType": "address"
       },
       {
-        "name": "bnbAmount",
+        "name": "x1Amount",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -5232,7 +5055,7 @@ const stakeABI = `
         "internalType": "uint256"
       },
       {
-        "name": "bnbAmount",
+        "name": "x1Amount",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -5283,7 +5106,7 @@ const stakeABI = `
         "internalType": "address"
       },
       {
-        "name": "bnbAmount",
+        "name": "x1Amount",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -5320,7 +5143,7 @@ const stakeABI = `
         "internalType": "uint256"
       },
       {
-        "name": "bnbAmount",
+        "name": "x1Amount",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -5407,7 +5230,7 @@ const stakeABI = `
         "internalType": "uint256"
       },
       {
-        "name": "bnbAmount",
+        "name": "x1Amount",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -5514,7 +5337,7 @@ const stakeABI = `
         "internalType": "uint256"
       },
       {
-        "name": "bnbAmount",
+        "name": "x1Amount",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -5703,6 +5526,11 @@ const stakeABI = `
   },
   {
     "type": "error",
+    "name": "InvalidAgent",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "InvalidCommission",
     "inputs": []
   },
@@ -5724,6 +5552,11 @@ const stakeABI = `
   {
     "type": "error",
     "name": "InvalidSynPackage",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InvalidValidator",
     "inputs": []
   },
   {
@@ -5765,6 +5598,11 @@ const stakeABI = `
   {
     "type": "error",
     "name": "OnlyCoinbase",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "OnlyOwner",
     "inputs": []
   },
   {
@@ -6359,7 +6197,7 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
-        "name": "getCurrentMiniValidatorSet",
+        "name": "getBackupValidatorsList",
         "inputs": [],
         "outputs": [
             {
@@ -6368,7 +6206,25 @@ const miniValidatorABI = `
                 "internalType": "address[]"
             },
             {
-                "name": "operatorAddrs",
+                "name": "voteAddrs",
+                "type": "bytes[]",
+                "internalType": "bytes[]"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getCurrentMiniValidatorSet",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "",
                 "type": "address[]",
                 "internalType": "address[]"
             }
@@ -6621,7 +6477,7 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
-        "name": "getMiniValidatorTotalPooledBNBRecord",
+        "name": "getMiniValidatorTotalPooledX1Record",
         "inputs": [
             {
                 "name": "operatorAddress",
@@ -6908,7 +6764,7 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
-        "name": "minDelegationBNBChange",
+        "name": "minDelegationX1Change",
         "inputs": [],
         "outputs": [
             {
@@ -6921,7 +6777,7 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
-        "name": "minSelfDelegationBNB",
+        "name": "minSelfDelegationX1",
         "inputs": [],
         "outputs": [
             {
@@ -7354,7 +7210,7 @@ const miniValidatorABI = `
                 "internalType": "address"
             },
             {
-                "name": "bnbAmount",
+                "name": "x1Amount",
                 "type": "uint256",
                 "indexed": false,
                 "internalType": "uint256"
@@ -7423,7 +7279,7 @@ const miniValidatorABI = `
                 "internalType": "uint256"
             },
             {
-                "name": "bnbAmount",
+                "name": "x1Amount",
                 "type": "uint256",
                 "indexed": false,
                 "internalType": "uint256"
@@ -7650,7 +7506,7 @@ const miniValidatorABI = `
                 "internalType": "uint256"
             },
             {
-                "name": "bnbAmount",
+                "name": "x1Amount",
                 "type": "uint256",
                 "indexed": false,
                 "internalType": "uint256"
@@ -7757,7 +7613,7 @@ const miniValidatorABI = `
                 "internalType": "uint256"
             },
             {
-                "name": "bnbAmount",
+                "name": "x1Amount",
                 "type": "uint256",
                 "indexed": false,
                 "internalType": "uint256"

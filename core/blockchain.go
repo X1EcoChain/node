@@ -31,6 +31,7 @@ import (
 
 	mapset "github.com/deckarep/golang-set/v2"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/common/lru"
 	"github.com/ethereum/go-ethereum/common/mclock"
 	"github.com/ethereum/go-ethereum/common/prque"
@@ -3135,6 +3136,10 @@ func (bc *BlockChain) reportBlock(block *types.Block, res *ProcessResult, err er
 		receipts = res.Receipts
 	}
 	rawdb.WriteBadBlock(bc.db, block)
+	log.Error("Bad block txs", "txs", block.Transactions())
+	for _, tx := range block.Transactions() {
+		log.Error("bad block tx", "hash", tx.Hash(), "to", tx.To(), "value", tx.Value(), "gas", tx.Gas(), "gasPrice", tx.GasPrice(), "nonce", tx.Nonce(), "data", hexutil.Bytes(tx.Data()).String())
+	}
 	log.Error(summarizeBadBlock(block, receipts, bc.Config(), err))
 }
 
@@ -3162,12 +3167,13 @@ func summarizeBadBlock(block *types.Block, receipts []*types.Receipt, config *pa
 ########## BAD BLOCK #########
 Block: %v (%#x)
 Miner: %v
+Difficulty: %v
 Error: %v
 Platform: %v%v
 Chain config: %#v
 Receipts: %v
 ##############################
-`, block.Number(), block.Hash(), block.Coinbase(), err, platform, vcs, config, receiptString)
+`, block.Number(), block.Hash(), block.Coinbase(), block.Difficulty(), err, platform, vcs, config, receiptString)
 }
 
 // InsertHeaderChain attempts to insert the given header chain in to the local

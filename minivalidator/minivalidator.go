@@ -3,6 +3,7 @@ package minivalidator
 import (
 	"sync"
 
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/consensus"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/eth/downloader"
@@ -13,6 +14,7 @@ import (
 
 type Backend interface {
 	BlockChain() *core.BlockChain
+	StartEmergencyBlockMiner(common.Address)
 }
 
 type MiniValidator struct {

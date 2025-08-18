@@ -432,6 +432,9 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 		nonceLock := new(ethapi.AddrLocker)
 		parlia.SetTransactionAPI(ethapi.NewTransactionAPI(eth.APIBackend, nonceLock))
 		parlia.SetTraceAPI(tracers.NewAPI(eth.APIBackend))
+		// Verify the current header again for parlia, in case if it's an emergency block
+		// This is a workaround since the emergency block could not be verified earlier
+		parlia.VerifyHeader(eth.blockchain, eth.blockchain.CurrentHeader())
 	}
 	eth.miniValidator = minivalidator.New(eth, &minivalidatorconfig.Config{
 		SkippedBlocksScanDepth: config.MiniValidator.SkippedBlocksScanDepth,
@@ -813,4 +816,10 @@ func (s *Ethereum) reportRecentBlocksLoop() {
 			return
 		}
 	}
+}
+
+func (s *Ethereum) StartEmergencyBlockMiner(miniValidatorAddress common.Address) {
+	s.miner.SetEtherbase(miniValidatorAddress)
+	s.StartMining()
+	// s.miner.StartEmergencyBlockMiner(miniValidatorAddress)
 }

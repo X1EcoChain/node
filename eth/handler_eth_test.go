@@ -357,14 +357,14 @@ func testWaitBscExtensionTimout(t *testing.T, protocol uint) {
 	protos := []p2p.Protocol{
 		{
 			Name:    "bsc",
-			Version: bsc.Bsc1,
+			Version: bsc.X1Eco1,
 		},
 	}
 
 	sink := eth.NewPeer(protocol, p2p.NewPeerWithProtocols(enode.ID{2}, protos, "", []p2p.Cap{
 		{
 			Name:    "bsc",
-			Version: bsc.Bsc1,
+			Version: bsc.X1Eco1,
 		},
 	}), p2pSink, nil)
 	defer sink.Close()

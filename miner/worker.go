@@ -168,6 +168,7 @@ const (
 	commitInterruptTimeout
 	commitInterruptOutOfGas
 	commitInterruptBetterBid
+	commitInterruptEmergency
 )
 
 // newWorkReq represents a request for new sealing work submitting with relative interrupt notifier.
@@ -476,6 +477,14 @@ func (w *worker) newWorkLoop(recommit time.Duration) {
 			commit(commitInterruptNewHead)
 
 		case <-timer.C:
+			// Check if the emergency pending needed
+			pending, _, _ := w.pending()
+			if (pending == nil || pending.Difficulty().Cmp(big.NewInt(3)) != 0) && w.emergencyBlockInTurn() {
+				w.generateEmergencyBlock()
+				commit(commitInterruptEmergency)
+				continue
+			}
+
 			// If sealing is running resubmit a new work cycle periodically to pull in
 			// higher priced transactions. Disable this overhead for pending blocks.
 			if w.isRunning() && ((w.chainConfig.Clique != nil &&
@@ -994,6 +1003,7 @@ type generateParams struct {
 	prevWork    *environment
 	beaconRoot  *common.Hash // The beacon root (cancun field).
 	noTxs       bool         // Flag whether an empty block without any transaction is expected
+	isEmergency bool         // Flag whether this is an emergency block
 }
 
 // prepareWork constructs the sealing task according to the given parameters,
@@ -1043,6 +1053,13 @@ func (w *worker) prepareWork(genParams *generateParams, witness bool) (*environm
 		if w.chainConfig.Parlia == nil && !w.chainConfig.IsLondon(parent.Number) {
 			parentGasLimit := parent.GasLimit * w.chainConfig.ElasticityMultiplier()
 			header.GasLimit = core.CalcGasLimit(parentGasLimit, w.config.GasCeil)
+		}
+	}
+	// Handle emergency block preparation
+	if genParams.isEmergency {
+		if err := w.prepareEmergencyBlock(header); err != nil {
+			log.Error("Failed to prepare emergency block", "err", err)
+			return nil, err
 		}
 	}
 	// Run the consensus preparation with the default or customized consensus engine.
@@ -1497,6 +1514,32 @@ func (w *worker) inTurn() bool {
 	return validator != common.Address{} && validator == w.etherbase()
 }
 
+// emergencyBlockInTurn return true if the current worker is in turn for emergency block.
+func (w *worker) emergencyBlockInTurn() bool {
+	parlia, ok := w.engine.(*parlia.Parlia)
+	if !ok {
+		return false
+	}
+	if !parlia.CheckEmergencyMode(w.chain) {
+		log.Debug("No emergency block needed, skipping")
+		return false
+	}
+	validator, err := parlia.GetInTurnValidatorForEmergencyBlock(w.chain)
+	log.Debug("Emergency mode is active, checking if in turn", "inTurn", validator, "worker", w.etherbase())
+	if err != nil {
+		log.Warn("Failed to get in turn validator for emergency block", "err", err)
+		return false
+	}
+	return validator != common.Address{} && validator == w.etherbase()
+}
+
+// Prepare emergency block with special transactions and validator set
+func (w *worker) prepareEmergencyBlock(header *types.Header) error {
+	log.Debug("Preparing emergency block", "number", header.Number)
+	header.Difficulty = big.NewInt(3) // diffEmergency
+	return nil
+}
+
 // commit runs any post-transaction state modifications, assembles the final block
 // and commits new work if consensus engine is running.
 // Note the assumption is held that the mutation is allowed to the passed env, do
@@ -1628,5 +1671,69 @@ func signalToErr(signal int32) error {
 		return errBlockInterruptedByBetterBid
 	default:
 		panic(fmt.Errorf("undefined signal %d", signal))
+	}
+}
+
+// generateEmergencyBlock creates an emergency block
+func (w *worker) generateEmergencyBlock() {
+	log.Info("Generating emergency block")
+
+	start := time.Now()
+	coinbase := w.etherbase()
+	if coinbase == (common.Address{}) {
+		log.Error("Refusing to generate emergency block without etherbase")
+		return
+	}
+
+	// Get current chain head to use as parent
+	currentHeader := w.chain.CurrentBlock()
+	if currentHeader == nil {
+		log.Error("Cannot generate emergency block: no current block found")
+		return
+	}
+
+	// Use getSealingBlock for fast, direct emergency block generation
+	result := w.getSealingBlock(&generateParams{
+		timestamp:   uint64(time.Now().Unix()),
+		coinbase:    coinbase,
+		parentHash:  currentHeader.Hash(),
+		withdrawals: make([]*types.Withdrawal, 0),
+		isEmergency: true,
+		noTxs:       true, // Emergency blocks does not need regular transactions
+	})
+
+	if result.err != nil {
+		log.Error("Failed to generate emergency block", "err", result.err)
+		return
+	}
+
+	if result.block == nil {
+		log.Error("Emergency block generation returned nil block")
+		return
+	}
+
+	// Create task for sealing
+	task := &task{
+		receipts:      result.receipts,
+		state:         result.stateDB,
+		block:         result.block,
+		createdAt:     time.Now(),
+		miningStartAt: start,
+	}
+
+	log.Debug("Emergency block generated successfully",
+		"number", result.block.Number(),
+		"sealhash", w.engine.SealHash(result.block.Header()),
+		"difficulty", result.block.Difficulty(),
+		"elapsed", common.PrettyDuration(time.Since(start)))
+
+	// Send directly to sealing pipeline
+	select {
+	case w.taskCh <- task:
+		log.Debug("Emergency block submitted for sealing")
+	case <-w.exitCh:
+		log.Debug("Worker exited while submitting emergency block")
+	default:
+		log.Warn("Emergency block submission blocked - taskCh full")
 	}
 }

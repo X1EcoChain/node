@@ -9,20 +9,20 @@ import (
 
 // Constants to match up protocol versions and messages
 const (
-	Bsc1 = 1
+	X1Eco1 = 1
 )
 
-// ProtocolName is the official short name of the `bsc` protocol used during
+// ProtocolName is the official short name of the `x1eco` protocol used during
 // devp2p capability negotiation.
-const ProtocolName = "bsc"
+const ProtocolName = "x1eco"
 
-// ProtocolVersions are the supported versions of the `bsc` protocol (first
+// ProtocolVersions are the supported versions of the `x1eco` protocol (first
 // is primary).
-var ProtocolVersions = []uint{Bsc1}
+var ProtocolVersions = []uint{X1Eco1}
 
 // protocolLengths are the number of implemented message corresponding to
 // different protocol versions.
-var protocolLengths = map[uint]uint64{Bsc1: 2}
+var protocolLengths = map[uint]uint64{X1Eco1: 2}
 
 // maxMessageSize is the maximum cap on the size of a protocol message.
 const maxMessageSize = 10 * 1024 * 1024
@@ -35,7 +35,7 @@ const (
 var defaultExtra = []byte{0x00}
 
 var (
-	errNoBscCapMsg             = errors.New("no bsc capability message")
+	errNoBscCapMsg             = errors.New("no x1eco capability message")
 	errMsgTooLarge             = errors.New("message too long")
 	errDecode                  = errors.New("invalid message")
 	errInvalidMsgCode          = errors.New("invalid message code")

@@ -174,18 +174,18 @@ var (
 	}
 	NetworkIdFlag = &cli.Uint64Flag{
 		Name:     "networkid",
-		Usage:    "Explicitly set network id (integer)(For testnets: use --chapel instead)",
+		Usage:    "Explicitly set network id (integer)(For testnets: use --testnet instead)",
 		Value:    ethconfig.Defaults.NetworkId,
 		Category: flags.EthCategory,
 	}
 	BSCMainnetFlag = &cli.BoolFlag{
 		Name:     "mainnet",
-		Usage:    "BSC mainnet",
+		Usage:    "X1Eco mainnet",
 		Category: flags.EthCategory,
 	}
 	ChapelFlag = &cli.BoolFlag{
-		Name:     "chapel",
-		Usage:    "Chapel network: pre-configured Proof-of-Stake-Authority BSC test network",
+		Name:     "testnet",
+		Usage:    "Testnet network: pre-configured Proof-of-Stake-Authority X1Eco test network",
 		Category: flags.EthCategory,
 	}
 	DeveloperFlag = &cli.BoolFlag{
@@ -2443,7 +2443,7 @@ func parseNodeType() string {
 		version = append(version, git.Date)
 	}
 	arch := []string{runtime.GOOS, runtime.GOARCH}
-	infos := []string{"BSC", strings.Join(version, "-"), strings.Join(arch, "-"), runtime.Version()}
+	infos := []string{"X1Eco", strings.Join(version, "-"), strings.Join(arch, "-"), runtime.Version()}
 	return strings.Join(infos, "/")
 }
 

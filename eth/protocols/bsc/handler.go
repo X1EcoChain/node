@@ -67,7 +67,7 @@ func MakeProtocols(backend Backend) []p2p.Protocol {
 func Handle(backend Backend, peer *Peer) error {
 	for {
 		if err := handleMessage(backend, peer); err != nil {
-			peer.Log().Debug("Message handling failed in `bsc`", "err", err)
+			peer.Log().Debug("Message handling failed in `x1eco`", "err", err)
 			return err
 		}
 	}

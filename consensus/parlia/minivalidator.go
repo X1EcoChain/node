@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/big"
 	"slices"
+	"sort"
 
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
@@ -202,8 +203,10 @@ func (p *Parlia) GetLastValidationHeight(blockNr *rpc.BlockNumberOrHash) (uint64
 	return lastValidationHeight.Uint64(), nil
 }
 
-func (p *Parlia) GetMiniValidatorInTurn(blockNumber uint64) (common.Address, error) {
-	blockNr := rpc.BlockNumberOrHashWithNumber(rpc.BlockNumber(blockNumber))
+func (p *Parlia) GetMiniValidatorInTurn(contextBlock common.Hash, blockNumber uint64) (common.Address, error) {
+	log.Trace("GetMiniValidatorInTurn", "blockNumber", blockNumber, "currentBlockNumber", p.ethAPI.BlockNumber())
+	blockNr := rpc.BlockNumberOrHashWithHash(contextBlock, false)
+
 	valSet, _, err := p.getMiniValidatorSet(&blockNr)
 	if err != nil || len(valSet) == 0 {
 		return common.Address{}, err
@@ -393,10 +396,116 @@ func (p *Parlia) GetMiniValidatorAddress() common.Address {
 	return p.val
 }
 
+func (p *Parlia) GetMiniValidatorVoteAddress(validator *common.Address) (types.BLSPublicKey, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel() // cancel when we are finished consuming integers
+
+	if validator == nil {
+		validator = &p.val
+	}
+
+	// method
+	method := "getMiniValidatorVoteAddress"
+	data, err := p.miniValidatorABI.Pack(method, *validator)
+	if err != nil {
+		log.Error("Unable to pack tx for getMiniValidatorVoteAddress", "error", err)
+		return types.BLSPublicKey{}, err
+	}
+	// call
+	msgData := (hexutil.Bytes)(data)
+	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
+	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
+	result, err := p.ethAPI.Call(ctx, ethapi.TransactionArgs{
+		Gas:  &gas,
+		To:   &toAddress,
+		Data: &msgData,
+	}, nil, nil, nil)
+	if err != nil {
+		return types.BLSPublicKey{}, err
+	}
+
+	var voteAddr types.BLSPublicKey
+	if err := p.miniValidatorABI.UnpackIntoInterface(&voteAddr, method, result); err != nil {
+		return types.BLSPublicKey{}, err
+	}
+	if len(voteAddr) != types.BLSPublicKeyLength {
+		voteAddr = types.BLSPublicKey{}
+	}
+
+	return voteAddr, nil
+}
+
 func (p *Parlia) GetMiniValidatorSet() ([]common.Address, error) {
 	valSet, _, err := p.getMiniValidatorSet(nil)
 	if err != nil {
 		return nil, err
 	}
 	return valSet, nil
+}
+
+func (p *Parlia) getBackupValidatorsList(blockNr *rpc.BlockNumberOrHash, extraValidator *common.Address) ([]common.Address, map[common.Address]*types.BLSPublicKey, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel() // cancel when we are finished consuming integers
+
+	// method
+	method := "getBackupValidatorsList"
+	data, err := p.miniValidatorABI.Pack(method)
+	if err != nil {
+		log.Error("Unable to pack tx for getBackupValidatorsList", "error", err)
+		return nil, nil, err
+	}
+	// call
+	msgData := (hexutil.Bytes)(data)
+	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
+	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
+	result, err := p.ethAPI.Call(ctx, ethapi.TransactionArgs{
+		Gas:  &gas,
+		To:   &toAddress,
+		Data: &msgData,
+	}, blockNr, nil, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	var backupValidators []common.Address
+	var voteAddrs [][]byte
+	if err := p.miniValidatorABI.UnpackIntoInterface(&[]interface{}{&backupValidators, &voteAddrs}, method, result); err != nil {
+		return nil, nil, err
+	}
+
+	voteAddrMap := make(map[common.Address]*types.BLSPublicKey, len(backupValidators))
+	for i := 0; i < len(backupValidators); i++ {
+		zeroAddr := types.BLSPublicKey{}
+		if len(voteAddrs[i]) == types.BLSPublicKeyLength {
+			voteAddrMap[backupValidators[i]] = (*types.BLSPublicKey)(voteAddrs[i])
+		} else {
+			voteAddrMap[backupValidators[i]] = &zeroAddr
+		}
+	}
+
+	if extraValidator == nil {
+		log.Debug("Adding yourself to the backup validator list")
+		extraValidator = &p.val
+	}
+	if !slices.Contains(backupValidators, *extraValidator) {
+		backupValidators = append(backupValidators, *extraValidator)
+		extraVoteAddr, err := p.GetMiniValidatorVoteAddress(extraValidator)
+		if err != nil {
+			return nil, nil, err
+		}
+		voteAddrMap[*extraValidator] = &extraVoteAddr
+	}
+
+	// Sort validators by address (following the pattern from prepareValidators)
+	sort.Sort(validatorsAscending(backupValidators))
+	// Deduplicate the validators
+	backupValidators = slices.Compact(backupValidators)
+	// Remove zero values
+	// backupValidators = slices.DeleteFunc(backupValidators, func(val common.Address) bool {
+	// 	return voteAddrMap[val] == nil
+	// })
+
+	log.Debug("getBackupValidatorsList", "backupValidators", backupValidators, "voteAddrs", voteAddrMap)
+
+	return backupValidators, voteAddrMap, nil
 }

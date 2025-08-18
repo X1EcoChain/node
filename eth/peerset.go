@@ -58,7 +58,7 @@ var (
 
 	// errBscWithoutEth is returned if a peer attempts to connect only on the
 	// bsc protocol without advertising the eth main protocol.
-	errBscWithoutEth = errors.New("peer connected on bsc without compatible eth support")
+	errBscWithoutEth = errors.New("peer connected on x1eco without compatible eth support")
 )
 
 const (
