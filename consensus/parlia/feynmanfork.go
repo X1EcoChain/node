@@ -44,6 +44,7 @@ func (p *Parlia) initializeFeynmanContract(state vm.StateDB, header *types.Heade
 		systemcontracts.TimelockContract,
 		systemcontracts.MiniValidatorContract,
 		systemcontracts.OwnerContract,
+		systemcontracts.StakeTokenContract,
 	}
 	// get packed data
 	data, err := p.stakeHubABI.Pack(method)
