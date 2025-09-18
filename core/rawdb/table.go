@@ -27,22 +27,6 @@ type table struct {
 	prefix string
 }
 
-func (t *table) BlockStoreReader() ethdb.Reader {
-	return t
-}
-
-func (t *table) BlockStore() ethdb.Database {
-	return t
-}
-
-func (t *table) SetBlockStore(block ethdb.Database) {
-	panic("not implement")
-}
-
-func (t *table) HasSeparateBlockStore() bool {
-	panic("not implement")
-}
-
 // NewTable returns a database object that prefixes all keys with a given string.
 func NewTable(db ethdb.Database, prefix string) ethdb.Database {
 	return &table{
@@ -143,10 +127,10 @@ func (t *table) TruncateTail(items uint64) (uint64, error) {
 	return t.db.TruncateTail(items)
 }
 
-// Sync is a noop passthrough that just forwards the request to the underlying
+// SyncAncient is a noop passthrough that just forwards the request to the underlying
 // database.
-func (t *table) Sync() error {
-	return t.db.Sync()
+func (t *table) SyncAncient() error {
+	return t.db.SyncAncient()
 }
 
 // AncientDatadir returns the ancient datadir of the underlying database.
@@ -224,23 +208,17 @@ func (t *table) Compact(start []byte, limit []byte) error {
 	return t.db.Compact(start, limit)
 }
 
+// SyncKeyValue ensures that all pending writes are flushed to disk,
+// guaranteeing data durability up to the point.
+func (t *table) SyncKeyValue() error {
+	return t.db.SyncKeyValue()
+}
+
 // NewBatch creates a write-only database that buffers changes to its host db
 // until a final write is called, each operation prefixing all keys with the
 // pre-configured string.
 func (t *table) NewBatch() ethdb.Batch {
 	return &tableBatch{t.db.NewBatch(), t.prefix}
-}
-
-func (t *table) DiffStore() ethdb.KeyValueStore {
-	return nil
-}
-
-func (t *table) SetDiffStore(diff ethdb.KeyValueStore) {
-	panic("not implement")
-}
-
-func (t *table) StateStore() ethdb.Database {
-	return nil
 }
 
 func (t *table) SetStateStore(state ethdb.Database) {
@@ -249,6 +227,10 @@ func (t *table) SetStateStore(state ethdb.Database) {
 
 func (t *table) GetStateStore() ethdb.Database {
 	return nil
+}
+
+func (t *table) HasSeparateStateStore() bool {
+	return false
 }
 
 func (t *table) StateStoreReader() ethdb.Reader {
@@ -260,7 +242,7 @@ func (t *table) NewBatchWithSize(size int) ethdb.Batch {
 	return &tableBatch{t.db.NewBatchWithSize(size), t.prefix}
 }
 
-func (t *table) SetupFreezerEnv(env *ethdb.FreezerEnv) error {
+func (t *table) SetupFreezerEnv(env *ethdb.FreezerEnv, blockHistory uint64) error {
 	return nil
 }
 
