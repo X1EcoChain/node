@@ -48,11 +48,12 @@ type Upgrade struct {
 type upgradeHook func(blockNumber *big.Int, contractAddr common.Address, statedb vm.StateDB) error
 
 const (
-	mainNet    = "Mainnet"
-	chapelNet  = "Chapel"
-	rialtoNet  = "Rialto"
-	defaultNet = "Default"
-	devNet     = "Dev"
+	mainNet      = "Mainnet"
+	chapelNet    = "Chapel"
+	rialtoNet    = "Rialto"
+	maculatusNet = "Maculatus"
+	defaultNet   = "Default"
+	devNet       = "Dev"
 )
 
 var (
@@ -1020,6 +1021,17 @@ func init() {
 			},
 		},
 	}
+
+	maxwellUpgrade[maculatusNet] = &Upgrade{
+		UpgradeName: "maxwell",
+		Configs: []*UpgradeConfig{
+			{
+				ContractAddr: common.HexToAddress(StakeHubContract),
+				CommitUrl:    "3bd7ce3dfa0df0a02c4a2c215443c5f9e9942e87",
+				Code:         maxwell.MaculatusStakeHubContract,
+			},
+		},
+	}
 }
 
 func TryUpdateBuildInSystemContract(config *params.ChainConfig, blockNumber *big.Int, lastBlockTime uint64, blockTime uint64, statedb vm.StateDB, atBlockBegin bool) {
@@ -1053,7 +1065,9 @@ func upgradeBuildInSystemContract(config *params.ChainConfig, blockNumber *big.I
 	// case params.ChapelGenesisHash:
 	// 	network = chapelNet
 	// case params.RialtoGenesisHash:
-	// 	network = rialtoNet
+	// network = rialtoNet
+	case params.MaculatusGenesisHash:
+		network = maculatusNet
 	default:
 		network = devNet
 	}

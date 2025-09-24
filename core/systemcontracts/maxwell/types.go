@@ -19,3 +19,8 @@ var (
 	//go:embed rialto/StakeHubContract
 	RialtoStakeHubContract string
 )
+
+var (
+	//go:embed maculatus/StakeHubContract
+	MaculatusStakeHubContract string
+)
