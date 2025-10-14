@@ -424,6 +424,7 @@ func LoadChainConfig(db ethdb.Database, genesis *Genesis) (*params.ChainConfig, 
 	if stored != (common.Hash{}) {
 		builtInConf := params.GetBuiltInChainConfig(stored)
 		if builtInConf != nil {
+			log.Info("Loaded built-in chain config", "chainId", builtInConf.ChainID, "hash", stored)
 			return builtInConf, stored, nil
 		}
 		storedcfg := rawdb.ReadChainConfig(db, stored)
