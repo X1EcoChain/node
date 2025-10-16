@@ -18,6 +18,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/systemcontracts/kepler"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/lorentz"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/luban"
+	"github.com/ethereum/go-ethereum/core/systemcontracts/maculatus"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/maxwell"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/mirror"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/moran"
@@ -94,6 +95,8 @@ var (
 	lorentzUpgrade = make(map[string]*Upgrade)
 
 	maxwellUpgrade = make(map[string]*Upgrade)
+
+	maculatusUpgrade = make(map[string]*Upgrade)
 )
 
 func init() {
@@ -1032,6 +1035,17 @@ func init() {
 			},
 		},
 	}
+
+	maculatusUpgrade[maculatusNet] = &Upgrade{
+		UpgradeName: "maculatus",
+		Configs: []*UpgradeConfig{
+			{
+				ContractAddr: common.HexToAddress(StakeTokenContract),
+				CommitUrl:    "402371b635b50f1332f3746b21bef9d131f872ec",
+				Code:         maculatus.MaculatusStakeTokenContract,
+			},
+		},
+	}
 }
 
 func TryUpdateBuildInSystemContract(config *params.ChainConfig, blockNumber *big.Int, lastBlockTime uint64, blockTime uint64, statedb vm.StateDB, atBlockBegin bool) {
@@ -1147,6 +1161,10 @@ func upgradeBuildInSystemContract(config *params.ChainConfig, blockNumber *big.I
 
 	if config.IsOnMaxwell(blockNumber, lastBlockTime, blockTime) {
 		applySystemContractUpgrade(maxwellUpgrade[network], blockNumber, statedb, logger)
+	}
+
+	if config.IsOnMaculatus(blockNumber, lastBlockTime, blockTime) {
+		applySystemContractUpgrade(maculatusUpgrade[network], blockNumber, statedb, logger)
 	}
 
 	/*

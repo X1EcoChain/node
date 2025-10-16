@@ -20,6 +20,7 @@ var (
 	RialtoStakeHubContract string
 )
 
+// contract codes for Maculatus network upgrade
 var (
 	//go:embed maculatus/StakeHubContract
 	MaculatusStakeHubContract string

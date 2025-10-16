@@ -326,6 +326,7 @@ var (
 		ShanghaiTime:        newUint64(0),
 		KeplerTime:          newUint64(0),
 		FeynmanTime:         newUint64(0),
+		MaculatusTime:       newUint64(1757923537), // 2025-09-15 8:05:37 AM UTC
 		MaxwellTime:         nil,
 		Parlia:              &ParliaConfig{},
 	}
@@ -642,6 +643,7 @@ type ChainConfig struct {
 	OsakaTime      *uint64 `json:"osakaTime,omitempty"`      // Osaka switch time (nil = no fork, 0 = already on osaka)
 	LorentzTime    *uint64 `json:"lorentzTime,omitempty"`    // Lorentz switch time (nil = no fork, 0 = already on lorentz)
 	MaxwellTime    *uint64 `json:"maxwellTime,omitempty"`    // Maxwell switch time (nil = no fork, 0 = already on maxwell)
+	MaculatusTime  *uint64 `json:"maculatusTime,omitempty"`  // Maculatus switch time (nil = no fork, 0 = already on maculatus)
 	FermiTime      *uint64 `json:"fermiTime,omitempty"`      // Fermi switch time (nil = no fork, 0 = already on fermi)
 	VerkleTime     *uint64 `json:"verkleTime,omitempty"`     // Verkle switch time (nil = no fork, 0 = already on verkle)
 
@@ -814,6 +816,11 @@ func (c *ChainConfig) String() string {
 		MaxwellTime = big.NewInt(0).SetUint64(*c.MaxwellTime)
 	}
 
+	var MaculatusTime *big.Int
+	if c.MaculatusTime != nil {
+		MaculatusTime = big.NewInt(0).SetUint64(*c.MaculatusTime)
+	}
+
 	var FermiTime *big.Int
 	if c.FermiTime != nil {
 		FermiTime = big.NewInt(0).SetUint64(*c.FermiTime)
@@ -821,7 +828,7 @@ func (c *ChainConfig) String() string {
 
 	return fmt.Sprintf("{ChainID: %v, Engine: %v, Homestead: %v DAO: %v DAOSupport: %v EIP150: %v EIP155: %v EIP158: %v Byzantium: %v Constantinople: %v Petersburg: %v Istanbul: %v, Muir Glacier: %v, Ramanujan: %v, Niels: %v, "+
 		"MirrorSync: %v, Bruno: %v, Berlin: %v, YOLO v3: %v, CatalystBlock: %v, London: %v, ArrowGlacier: %v, MergeFork:%v, Euler: %v, Gibbs: %v, Nano: %v, Moran: %v, Planck: %v,Luban: %v, Plato: %v, Hertz: %v, Hertzfix: %v, "+
-		"ShanghaiTime: %v, KeplerTime: %v, FeynmanTime: %v, FeynmanFixTime: %v, CancunTime: %v, HaberTime: %v, HaberFixTime: %v, BohrTime: %v, PascalTime: %v, PragueTime: %v, LorentzTime: %v, MaxwellTime: %v, FermiTime: %v}",
+		"ShanghaiTime: %v, KeplerTime: %v, FeynmanTime: %v, FeynmanFixTime: %v, CancunTime: %v, HaberTime: %v, HaberFixTime: %v, BohrTime: %v, PascalTime: %v, PragueTime: %v, LorentzTime: %v, MaxwellTime: %v, FermiTime: %v, MaculatusTime: %v}",
 		c.ChainID,
 		engine,
 		c.HomesteadBlock,
@@ -867,6 +874,7 @@ func (c *ChainConfig) String() string {
 		LorentzTime,
 		MaxwellTime,
 		FermiTime,
+		MaculatusTime,
 	)
 }
 
@@ -1250,6 +1258,20 @@ func (c *ChainConfig) IsOnMaxwell(currentBlockNumber *big.Int, lastBlockTime uin
 		lastBlockNumber.Sub(currentBlockNumber, big.NewInt(1))
 	}
 	return !c.IsMaxwell(lastBlockNumber, lastBlockTime) && c.IsMaxwell(currentBlockNumber, currentBlockTime)
+}
+
+// IsMaculatus returns whether time is either equal to the Maculatus fork time or greater.
+func (c *ChainConfig) IsMaculatus(num *big.Int, time uint64) bool {
+	return c.IsLondon(num) && isTimestampForked(c.MaculatusTime, time)
+}
+
+// IsOnMaculatus returns whether currentBlockTime is either equal to the Maculatus fork time or greater firstly.
+func (c *ChainConfig) IsOnMaculatus(currentBlockNumber *big.Int, lastBlockTime uint64, currentBlockTime uint64) bool {
+	lastBlockNumber := new(big.Int)
+	if currentBlockNumber.Cmp(big.NewInt(1)) >= 0 {
+		lastBlockNumber.Sub(currentBlockNumber, big.NewInt(1))
+	}
+	return !c.IsMaculatus(lastBlockNumber, lastBlockTime) && c.IsMaculatus(currentBlockNumber, currentBlockTime)
 }
 
 // IsFermi returns whether time is either equal to the Fermi fork time or greater.
@@ -1762,6 +1784,7 @@ type Rules struct {
 	IsShanghai, IsKepler, IsFeynman, IsCancun, IsHaber      bool
 	IsBohr, IsPascal, IsPrague, IsLorentz, IsMaxwell        bool
 	IsFermi, IsOsaka, IsVerkle                              bool
+	IsMaculatus                                             bool
 }
 
 // Rules ensures c's ChainID is not nil.
@@ -1808,5 +1831,6 @@ func (c *ChainConfig) Rules(num *big.Int, isMerge bool, timestamp uint64) Rules 
 		IsOsaka:          c.IsOsaka(num, timestamp),
 		IsVerkle:         c.IsVerkle(num, timestamp),
 		IsEIP4762:        isVerkle,
+		IsMaculatus:      c.IsMaculatus(num, timestamp),
 	}
 }
