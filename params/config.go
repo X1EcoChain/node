@@ -327,7 +327,7 @@ var (
 		KeplerTime:          newUint64(0),
 		FeynmanTime:         newUint64(0),
 		MaculatusTime:       newUint64(1757923537), // 2025-09-15 8:05:37 AM UTC
-		MaxwellTime:         nil,
+		MaxwellTime:         newUint64(1760821200), // 2025-10-18 9:00:00 PM UTC
 		Parlia:              &ParliaConfig{},
 	}
 
