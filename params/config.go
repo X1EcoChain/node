@@ -327,8 +327,21 @@ var (
 		KeplerTime:          newUint64(0),
 		FeynmanTime:         newUint64(0),
 		MaculatusTime:       newUint64(1757923537), // 2025-09-15 8:05:37 AM UTC
-		MaxwellTime:         newUint64(1760821200), // 2025-10-18 9:00:00 PM UTC
+		FeynmanFixTime:      newUint64(1761070800), // 2025-10-21 6:20:00 PM UTC
+		CancunTime:          newUint64(1761071100), // 2025-10-21 6:25:00 PM UTC
+		HaberTime:           newUint64(1761071400), // 2025-10-21 6:30:00 PM UTC
+		HaberFixTime:        newUint64(1761071700), // 2025-10-21 6:35:00 PM UTC
+		BohrTime:            newUint64(1761072000), // 2025-10-21 6:40:00 PM UTC
+		PascalTime:          newUint64(1761072300), // 2025-10-21 6:45:00 PM UTC
+		PragueTime:          newUint64(1761072600), // 2025-10-21 6:50:00 PM UTC
+		LorentzTime:         newUint64(1761072900), // 2025-10-21 6:55:00 PM UTC
+		MaxwellTime:         newUint64(1761073200), // 2025-10-21 7:00:00 PM UTC
+		FermiTime:           nil,
 		Parlia:              &ParliaConfig{},
+		BlobScheduleConfig: &BlobScheduleConfig{
+			Cancun: DefaultCancunBlobConfig,
+			Prague: DefaultPragueBlobConfigBSC,
+		},
 	}
 
 	ParliaTestChainConfig = &ChainConfig{
@@ -1378,6 +1391,7 @@ func (c *ChainConfig) CheckConfigForkOrder() error {
 		{name: "osakaTime", timestamp: c.OsakaTime, optional: true},
 		{name: "lorentzTime", timestamp: c.LorentzTime},
 		{name: "maxwellTime", timestamp: c.MaxwellTime},
+		//{name: "maculatusTime", timestamp: c.MaculatusTime, optional: true},
 		{name: "fermiTime", timestamp: c.FermiTime},
 		{name: "verkleTime", timestamp: c.VerkleTime, optional: true},
 	} {
