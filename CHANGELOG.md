@@ -1,4 +1,154 @@
 # Changelog
+## v1.9.0
+### FEATURE
+config: add maxwell upgrade for Maculatus network
+
+# Upstream changes
+## v1.5.19
+### BUGFIX
+[\#3251](https://github.com/bnb-chain/bsc/pull/3251) freezer: change freeze batch size
+
+### IMPROVEMENT
+[\#3243](https://github.com/bnb-chain/bsc/pull/3178) build(deps): bump golang.org/x/oauth2 from 0.24.0 to 0.27.0
+[\#3235](https://github.com/bnb-chain/bsc/pull/3178) refactor: use maps.Copy for cleaner map handling
+
+## v1.5.18
+### FEATURE
+[\#3158](https://github.com/bnb-chain/bsc/pull/3158) feat: blind bid serves the validator's best interest
+[\#3197](https://github.com/bnb-chain/bsc/pull/3197) feat: enable shared storage pool
+[\#3212](https://github.com/bnb-chain/bsc/pull/3212) p2p: treat all EVN peer as trust node;
+[\#3143](https://github.com/bnb-chain/bsc/pull/3143) miner: change default mev config
+
+### BUGFIX
+[\#3209](https://github.com/bnb-chain/bsc/pull/3209) params: only enable sharedStorage on special blocks
+[\#3201](https://github.com/bnb-chain/bsc/pull/3201) miner: fix metric simulateSpeedGauge
+[\#3204](https://github.com/bnb-chain/bsc/pull/3204) miner: only recommit bids when no error happens
+[\#3187](https://github.com/bnb-chain/bsc/pull/3187) chore: fix duplicated counter
+
+### IMPROVEMENT
+[\#3178](https://github.com/bnb-chain/bsc/pull/3178) CI: all use go1.24 to build
+[\#3210](https://github.com/bnb-chain/bsc/pull/3210) consensus/parlia: warn fast node to update to latest hard fork version
+[\#3175](https://github.com/bnb-chain/bsc/pull/3175) all: use typed lru
+[\#3177](https://github.com/bnb-chain/bsc/pull/3177) deps: update prysm version to v5.3.2
+[\#3193](https://github.com/bnb-chain/bsc/pull/3193) core: warm key TransactionIndexTail by writing
+[\#3146](https://github.com/bnb-chain/bsc/pull/3146) hash: remove caching that was decreasing perf
+[\#3205](https://github.com/bnb-chain/bsc/pull/3205) ethdb: tuning pebble compaction parameter
+[\#3225](https://github.com/bnb-chain/bsc/pull/3225) state: extra check for nano address
+[\#2809](https://github.com/bnb-chain/bsc/pull/2809) refactor: remove outdated prune-block/pruneancient tool, implement it by tail-deletion
+[\#3208](https://github.com/bnb-chain/bsc/pull/3208) ethdb : disable blockstore of multidatabase
+[\#3199](https://github.com/bnb-chain/bsc/pull/3199) all: clear up Verify Node logic
+
+## v1.5.17
+### FEATURE
+[\#3141](https://github.com/bnb-chain/bsc/pull/3141) feat: support to disable txindexer;
+
+### BUGFIX
+[\#3157](https://github.com/bnb-chain/bsc/pull/3157) build(deps): bump github.com/pion/interceptor from 0.1.37 to 0.1.39
+[\#3167](https://github.com/bnb-chain/bsc/pull/3167) eth: not begin to sync during processing broadcasted blocks or hash
+
+### IMPROVEMENT
+[\#3140](https://github.com/bnb-chain/bsc/pull/3140) feat: remove gc restriction for large mem;
+[\#3135](https://github.com/bnb-chain/bsc/pull/3135) miner: simplify code for simulating bids
+[\#3151](https://github.com/bnb-chain/bsc/pull/3151) cmd/jsutils: add new builders for chapel net
+[\#3111](https://github.com/bnb-chain/bsc/pull/3111) config: default config values if not set in config.toml
+[\#3137](https://github.com/bnb-chain/bsc/pull/3137) Docker arm64 runners
+[\#3156](https://github.com/bnb-chain/bsc/pull/3156) vm: implement contract pool
+[\#3166](https://github.com/bnb-chain/bsc/pull/3166) chore: remove unused file
+[\#3164](https://github.com/bnb-chain/bsc/pull/3164) cmd/jsutils: add builders and improve output for getMevStatus
+[\#3139](https://github.com/bnb-chain/bsc/pull/3139) miner/worker: broadcast mined block immediately before wroten into db
+[\#3160](https://github.com/bnb-chain/bsc/pull/3160) miner: add more metrics for mev
+[\#3145](https://github.com/bnb-chain/bsc/pull/3145) miner: prefetch states for bids simulating
+
+## v1.5.16
+### FEATURE
+[\#3130](https://github.com/bnb-chain/bsc/pull/3130) config: update BSC Mainnet hardfork time: Maxwell
+
+### BUGFIX
+[\#3117](https://github.com/bnb-chain/bsc/pull/3117) core, ethdb: introduce database sync function (#31703)
+[\#3122](https://github.com/bnb-chain/bsc/pull/3122) freezer: implement tail method in prunedfreezer
+[\#3121](https://github.com/bnb-chain/bsc/pull/3121) miner: discard outdated bids before simulation
+
+### IMPROVEMENT
+[\#3105](https://github.com/bnb-chain/bsc/pull/3105) parlia.go: adjust timeForMining to 4/5 second
+[\#3112](https://github.com/bnb-chain/bsc/pull/3112) feat: add storagechange object pool for better performance
+[\#3110](https://github.com/bnb-chain/bsc/pull/3110) refactor: use the built-in max/min to simplify the code
+[\#3120](https://github.com/bnb-chain/bsc/pull/3120) tx_pool: remove one non-necessary allocation
+[\#3123](https://github.com/bnb-chain/bsc/pull/3123) refactor: use maps.copy for cleaner map handling
+[\#3126](https://github.com/bnb-chain/bsc/pull/3126) jsutils: update getKeyParameters
+
+
+## v1.5.15
+## v1.5.14
+deprecated, v1.5.14 & v1.5.15 are replaced by v1.5.16
+
+## v1.5.13
+### FEATURE
+[\#3019](https://github.com/bnb-chain/bsc/pull/3019) BEP-524: Short Block Interval Phase Two: 0.75 seconds
+[\#3044](https://github.com/bnb-chain/bsc/pull/3044) params: double FullImmutabilityThreshold for BEP-520 & BEP-524
+[\#3045](https://github.com/bnb-chain/bsc/pull/3045) Feature: StakeHub Contract Interface Implementation
+[\#3040](https://github.com/bnb-chain/bsc/pull/3040) bsc: add new block fetching mechanism
+[\#3043](https://github.com/bnb-chain/bsc/pull/3043) p2p: support new msg broadcast features
+[\#3070](https://github.com/bnb-chain/bsc/pull/3070) chore: renaming for evn and some optmization
+[\#3073](https://github.com/bnb-chain/bsc/pull/3073) evn: add support for node id removal
+[\#3072](https://github.com/bnb-chain/bsc/pull/3072) config: support more evn configuration in tool
+[\#3075](https://github.com/bnb-chain/bsc/pull/3075) config: apply two default miner option
+[\#3083](https://github.com/bnb-chain/bsc/pull/3083) evn: improve node ID management with better error handling
+[\#3084](https://github.com/bnb-chain/bsc/pull/3084) metrics: add more monitor metrics for EVN
+[\#3087](https://github.com/bnb-chain/bsc/pull/3087) bsc2: fix block sidecar fetching issue
+[\#3090](https://github.com/bnb-chain/bsc/pull/3090) chore: update maxwell contrats addresses
+[\#3091](https://github.com/bnb-chain/bsc/pull/3091) chore: fix several occasional issues for EVN
+[\#3049](https://github.com/bnb-chain/bsc/pull/3049) upstream: pick bugfix and feature from latest geth v1.5.9
+[\#3096](https://github.com/bnb-chain/bsc/pull/3096) config: update BSC Testnet hardfork time: Maxwell
+
+### BUGFIX
+[\#3050](https://github.com/bnb-chain/bsc/pull/3050) miner: fix memory leak caused by no discard env
+[\#3061](https://github.com/bnb-chain/bsc/pull/3061) p2p: fix bscExt checking logic
+
+### IMPROVEMENT
+[\#3034](https://github.com/bnb-chain/bsc/pull/3034) miner: optimize clear up logic for envs
+[\#3039](https://github.com/bnb-chain/bsc/pull/3039) Revert "miner: limit block size to eth protocol msg size (#2696)"
+[\#3041](https://github.com/bnb-chain/bsc/pull/3041) feat: add json-rpc-api.md
+[\#3057](https://github.com/bnb-chain/bsc/pull/3057) eth/protocols/bsc: adjust vote reception limit
+[\#3067](https://github.com/bnb-chain/bsc/pull/3067) ethclient/gethclient: add deduplication and max keys limit to GetProof
+[\#3063](https://github.com/bnb-chain/bsc/pull/3063) rpc: add method name length limit and configurable message size limit
+[\#3077](https://github.com/bnb-chain/bsc/pull/3077) performance: track large tx execution cost
+[\#3074](https://github.com/bnb-chain/bsc/pull/3074) jsutils: add tool GetLargeTxs
+[\#3082](https://github.com/bnb-chain/bsc/pull/3082) metrics: optimize mev metrics
+[\#3081](https://github.com/bnb-chain/bsc/pull/3081) miner: reset recommit timer on new block
+[\#3062](https://github.com/bnb-chain/bsc/pull/3062) refactor: use slices.Contains to simplify code
+[\#3088](https://github.com/bnb-chain/bsc/pull/3088) core/vote: change waiting blocks for voting since start mining
+[\#3089](https://github.com/bnb-chain/bsc/pull/3089) core/systemcontracts: remove lorentz/rialto
+[\#3085](https://github.com/bnb-chain/bsc/pull/0000) miner: fix goroutine leak
+
+## v1.5.12
+### BUGFIX
+[\#3057](https://github.com/bnb-chain/bsc/pull/3057) eth/protocols/bsc: adjust vote reception limit
+
+## v1.5.11
+### FEATURE
+[\#3008](https://github.com/bnb-chain/bsc/pull/3008) params: add MaxwellTime
+[\#3025](https://github.com/bnb-chain/bsc/pull/3025) config.toml: default value of [Eth.Miner] and [Eth.Miner.Mev]
+[\#3026](https://github.com/bnb-chain/bsc/pull/3026) mev: include MaxBidsPerBuilder in MevParams
+[\#3027](https://github.com/bnb-chain/bsc/pull/3027) mev: update two default mev paramater for 1.5s block interval
+
+### BUGFIX
+[\#3007](https://github.com/bnb-chain/bsc/pull/3007) metrics: fix panic for cocurrently accessing label
+
+### IMPROVEMENT
+[\#3006](https://github.com/bnb-chain/bsc/pull/3006) jsutil: update getKeyParameters
+[\#3018](https://github.com/bnb-chain/bsc/pull/3018) nancy: update nancy ignore
+[\#3021](https://github.com/bnb-chain/bsc/pull/3021) chore: remove duplicate package imports
+
+## v1.5.10
+### FEATURE
+[\#3015](https://github.com/bnb-chain/bsc/pull/3015) config: update BSC Mainnet hardfork time: Lorentz
+
+### BUGFIX
+NA
+
+### IMPROVEMENT
+[\#2985](https://github.com/bnb-chain/bsc/pull/2985) core: clearup pascal&prague testflag and rialto code
+
 ## v1.5.9
 ### FEATURE
 [\#2932](https://github.com/bnb-chain/bsc/pull/2932) BEP-520: Short Block Interval Phase One: 1.5 seconds
@@ -128,7 +278,7 @@ _in bsc, this feature only enabled with multi-database_
 
 #### New EIPs
 [core/vm: enable bls-precompiles for Prague (](https://github.com/ethereum/go-ethereum/commit/823719b9e1b72174cd8245ae9e6f6f7d7072a8d6)[#29552](https://github.com/ethereum/go-ethereum/pull/29552)[)](https://github.com/ethereum/go-ethereum/commit/823719b9e1b72174cd8245ae9e6f6f7d7072a8d6)
-[EIP-2935: Serve historical block hashes from state](https://eips.ethereum.org/EIPS/eip-2935) ([#29465](https://github.com/ethereum/go-ethereum/pull/29465))
+[EIP-2935: Serve historical block hashes from state](https://eips.ethereum.org/EIPS/eip-2935) ([#29465](https://github.com/ethereum/go-ethereum/pull/29465))
 
 #### Clear Up
 [eth, eth/downloader: remove references to LightChain, LightSync (#29711)](https://github.com/ethereum/go-ethereum/pull/29711)
@@ -729,7 +879,7 @@ IMPROVEMENT
 * [graphql: implement withdrawals (EIP-4895) (#27072)](https://github.com/bnb-chain/bsc/pull/1840/commits/fbe432fa1584bc976fe0242d999a7dd8903378b2)
 #### Client
 * [ethclient: add CallContractAtHash (#24355)](https://github.com/bnb-chain/bsc/pull/1700/commits/e98114da4feedf6dfb17b9839fc2c314cf1e5768)
-* [ethclient: add PeerCount method (#24849)](https://github.com/bnb-chain/bsc/pull/1840/commits/f5ff022dbca2b14af59974154874537b5ed4cc5e) 
+* [ethclient: add PeerCount method (#24849)](https://github.com/bnb-chain/bsc/pull/1840/commits/f5ff022dbca2b14af59974154874537b5ed4cc5e)
 * [ethereum, ethclient: add FeeHistory support (#25403)](https://github.com/bnb-chain/bsc/pull/1840/commits/9ad508018e4790da0c1c00ac355f206fca12ab7c)
 * [eth/filters, ethclient/gethclient: add fullTx option to pending tx fi…](https://github.com/bnb-chain/bsc/pull/1840/commits/5b1a04b9c749d804b51159fe12246c56de8515c1)
 * [ethclient: include withdrawals in ethclient block responses (#26778)](https://github.com/bnb-chain/bsc/pull/1840/commits/e1b98f49a5075694c5022f5ec74425e40da415dd)
@@ -1168,17 +1318,17 @@ BUGFIX
 ## v1.1.8
 FEATURES
 * [\#668](https://github.com/bnb-chain/bsc/pull/668) implement State Verification && Snapshot Commit pipeline
-* [\#581](https://github.com/bnb-chain/bsc/pull/581) implement geth native trace 
+* [\#581](https://github.com/bnb-chain/bsc/pull/581) implement geth native trace
 * [\#543](https://github.com/bnb-chain/bsc/pull/543) implement offline block prune tools
 
 IMPROVEMENT
-* [\#704](https://github.com/bnb-chain/bsc/pull/704) prefetch state by applying the transactions within one block 
+* [\#704](https://github.com/bnb-chain/bsc/pull/704) prefetch state by applying the transactions within one block
 * [\#713](https://github.com/bnb-chain/bsc/pull/713) add ARM binaries for release pipeline
 
 BUGFIX
 * [\#667](https://github.com/bnb-chain/bsc/pull/667) trie: reject deletions when verifying range proofs #667
 * [\#643](https://github.com/bnb-chain/bsc/pull/643) add timeout for stopping p2p server to fix can not gracefully shutdown issue
-* [\#740](https://github.com/bnb-chain/bsc/pull/740) update discord link which won't expire 
+* [\#740](https://github.com/bnb-chain/bsc/pull/740) update discord link which won't expire
 
 ## v1.1.7
 
@@ -1222,7 +1372,7 @@ Improvement
 * [\#449](https://github.com/bnb-chain/bsc/pull/449) cache bitmap and change the cache type of GetCode
 * [\#454](https://github.com/bnb-chain/bsc/pull/454) fix cache key do not have hash func
 * [\#446](https://github.com/bnb-chain/bsc/pull/446) parallel bloom calculation
-* [\#442](https://github.com/bnb-chain/bsc/pull/442) ignore empty tx in GetDiffAccountsWithScope 
+* [\#442](https://github.com/bnb-chain/bsc/pull/442) ignore empty tx in GetDiffAccountsWithScope
 * [\#426](https://github.com/bnb-chain/bsc/pull/426) add block proccess backoff time when validator is not in turn and received in turn block
 * [\#398](https://github.com/bnb-chain/bsc/pull/398) ci pipeline for release page
 
@@ -1235,7 +1385,7 @@ BUGFIX
 
 
 FEATURES
-* [\#431](https://github.com/bnb-chain/bsc/pull/431) Export get diff accounts in block api 
+* [\#431](https://github.com/bnb-chain/bsc/pull/431) Export get diff accounts in block api
 * [\#412](https://github.com/bnb-chain/bsc/pull/412) add extension in eth protocol handshake to disable tx broadcast
 * [\#376](https://github.com/bnb-chain/bsc/pull/376) implement diff sync
 
@@ -1251,7 +1401,7 @@ IMPROVEMENT
 BUGFIX
 * [\#350](https://github.com/bnb-chain/bsc/pull/350) flag: fix TriesInmemory specified but not work
 * [\#358](https://github.com/bnb-chain/bsc/pull/358) miner: fix null pending block
-* [\#360](https://github.com/bnb-chain/bsc/pull/360) pruner: fix state bloom sync permission in Windows 
+* [\#360](https://github.com/bnb-chain/bsc/pull/360) pruner: fix state bloom sync permission in Windows
 * [\#366](https://github.com/bnb-chain/bsc/pull/366) fix double close channel of subfetcher
 
 
@@ -1280,12 +1430,12 @@ BUGFIX
 
 ## v1.0.7
 * [\#120](https://github.com/bnb-chain/bsc/pull/120) add health check endpoint
-* [\#116](https://github.com/bnb-chain/bsc/pull/116) validator only write database state when enough distance 
+* [\#116](https://github.com/bnb-chain/bsc/pull/116) validator only write database state when enough distance
 * [\#115](https://github.com/bnb-chain/bsc/pull/115) add batch query methods
 * [\#112](https://github.com/bnb-chain/bsc/pull/112) apply max commit tx time for miner worker to avoid empty block
 * [\#101](https://github.com/bnb-chain/bsc/pull/101) apply block number limit for the `eth_getLogs` api
 * [\#99](https://github.com/bnb-chain/bsc/pull/99) enable directbroadcast flag to decrease the block propagation time
-* [\#90](https://github.com/bnb-chain/bsc/pull/90) add tini in docker image 
+* [\#90](https://github.com/bnb-chain/bsc/pull/90) add tini in docker image
 * [\#84](https://github.com/bnb-chain/bsc/pull/84) add jq in docker image
 
 
@@ -1295,11 +1445,11 @@ BUGFIX
 ## v1.0.5
 
 SECURITY
-* [\#63](https://github.com/bnb-chain/bsc/pull/63) security patches from go-ethereum 
+* [\#63](https://github.com/bnb-chain/bsc/pull/63) security patches from go-ethereum
 * [\#54](https://github.com/bnb-chain/bsc/pull/54) les: fix GetProofsV2 that could potentially cause a panic.
 
 FEATURES
-* [\#56](https://github.com/bnb-chain/bsc/pull/56) apply mirror sync upgrade 
+* [\#56](https://github.com/bnb-chain/bsc/pull/56) apply mirror sync upgrade
 * [\#53](https://github.com/bnb-chain/bsc/pull/53) support fork id in header; elegant upgrade
 
 IMPROVEMENT
@@ -1307,17 +1457,17 @@ IMPROVEMENT
 * [\#60](https://github.com/bnb-chain/bsc/pull/61) add rpc method request gauge
 
 BUGFIX
-* [\#59](https://github.com/bnb-chain/bsc/pull/59) fix potential deadlock of pub/sub module 
+* [\#59](https://github.com/bnb-chain/bsc/pull/59) fix potential deadlock of pub/sub module
 
 
 
 ## v1.0.4
 
 IMPROVEMENT
-* [\#35](https://github.com/bnb-chain/bsc/pull/35) use fixed gas price when network is idle 
-* [\#38](https://github.com/bnb-chain/bsc/pull/38) disable noisy log from consensus engine 
+* [\#35](https://github.com/bnb-chain/bsc/pull/35) use fixed gas price when network is idle
+* [\#38](https://github.com/bnb-chain/bsc/pull/38) disable noisy log from consensus engine
 * [\#47](https://github.com/bnb-chain/bsc/pull/47) upgrade to golang1.15.5
-* [\#49](https://github.com/bnb-chain/bsc/pull/49) Create pull request template for all developer to follow 
+* [\#49](https://github.com/bnb-chain/bsc/pull/49) Create pull request template for all developer to follow
 
 
 ## v1.0.3
@@ -1333,7 +1483,7 @@ IMPROVEMENT
 ## v1.0.1-beta
 
 IMPROVEMENT
-* [\#22](https://github.com/bnb-chain/bsc/pull/22) resolve best practice advice 
+* [\#22](https://github.com/bnb-chain/bsc/pull/22) resolve best practice advice
 
 FEATURES
 * [\#23](https://github.com/bnb-chain/bsc/pull/23) enforce backoff time for out-turn validator
@@ -1352,10 +1502,10 @@ FEATURES
 * [\#15](https://github.com/bnb-chain/bsc/pull/15) Allow liveness slash fail
 
 IMPROVEMENT
-* [\#11](https://github.com/bnb-chain/bsc/pull/11) remove redundant gaslimit check 
+* [\#11](https://github.com/bnb-chain/bsc/pull/11) remove redundant gaslimit check
 
 BUGFIX
 * [\#4](https://github.com/bnb-chain/bsc/pull/4) fix validator failed to sync a block produced by itself
-* [\#6](https://github.com/bnb-chain/bsc/pull/6) modify params for Parlia consensus with 21 validators 
+* [\#6](https://github.com/bnb-chain/bsc/pull/6) modify params for Parlia consensus with 21 validators
 * [\#10](https://github.com/bnb-chain/bsc/pull/10) add gas limit check in parlia implement
 * [\#13](https://github.com/bnb-chain/bsc/pull/13) fix debug_traceTransaction crashed issue

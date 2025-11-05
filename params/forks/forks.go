@@ -40,5 +40,7 @@ const (
 	Cancun
 	Prague
 	Lorentz
+	Maxwell
+	Fermi
 	Osaka
 )

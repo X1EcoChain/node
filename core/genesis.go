@@ -159,7 +159,7 @@ func hashAlloc(ga *types.GenesisAlloc, isVerkle bool) (common.Hash, error) {
 			statedb.SetState(addr, key, value)
 		}
 	}
-	root, _, err := statedb.Commit(0, false, false)
+	root, err := statedb.Commit(0, false, false)
 	return root, err
 }
 
@@ -191,7 +191,7 @@ func flushAlloc(ga *types.GenesisAlloc, triedb *triedb.Database) (common.Hash, e
 			statedb.SetState(addr, key, value)
 		}
 	}
-	root, _, err := statedb.Commit(0, false, false)
+	root, err := statedb.Commit(0, false, false)
 	if err != nil {
 		return common.Hash{}, err
 	}
@@ -264,9 +264,9 @@ func (e *GenesisMismatchError) Error() string {
 // Typically, these modifications involve hardforks that are not enabled on the BSC mainnet, intended for testing purposes.
 type ChainOverrides struct {
 	OverridePassedForkTime *uint64
-	OverridePascal         *uint64
-	OverridePrague         *uint64
 	OverrideLorentz        *uint64
+	OverrideMaxwell        *uint64
+	OverrideFermi          *uint64
 	OverrideVerkle         *uint64
 }
 
@@ -284,15 +284,17 @@ func (o *ChainOverrides) apply(cfg *params.ChainConfig) error {
 		cfg.HaberTime = o.OverridePassedForkTime
 		cfg.HaberFixTime = o.OverridePassedForkTime
 		cfg.BohrTime = o.OverridePassedForkTime
-	}
-	if o.OverridePascal != nil {
-		cfg.PascalTime = o.OverridePascal
-	}
-	if o.OverridePrague != nil {
-		cfg.PragueTime = o.OverridePrague
+		cfg.PascalTime = o.OverridePassedForkTime
+		cfg.PragueTime = o.OverridePassedForkTime
 	}
 	if o.OverrideLorentz != nil {
 		cfg.LorentzTime = o.OverrideLorentz
+	}
+	if o.OverrideMaxwell != nil {
+		cfg.MaxwellTime = o.OverrideMaxwell
+	}
+	if o.OverrideFermi != nil {
+		cfg.FermiTime = o.OverrideFermi
 	}
 	if o.OverrideVerkle != nil {
 		cfg.VerkleTime = o.OverrideVerkle
@@ -422,6 +424,7 @@ func LoadChainConfig(db ethdb.Database, genesis *Genesis) (*params.ChainConfig, 
 	if stored != (common.Hash{}) {
 		builtInConf := params.GetBuiltInChainConfig(stored)
 		if builtInConf != nil {
+			log.Info("Loaded built-in chain config", "chainId", builtInConf.ChainID, "hash", stored)
 			return builtInConf, stored, nil
 		}
 		storedcfg := rawdb.ReadChainConfig(db, stored)
@@ -583,13 +586,13 @@ func (g *Genesis) Commit(db ethdb.Database, triedb *triedb.Database) (*types.Blo
 		return nil, err
 	}
 	rawdb.WriteGenesisStateSpec(db, block.Hash(), blob)
-	rawdb.WriteTd(db.BlockStore(), block.Hash(), block.NumberU64(), block.Difficulty())
-	rawdb.WriteBlock(db.BlockStore(), block)
-	rawdb.WriteReceipts(db.BlockStore(), block.Hash(), block.NumberU64(), nil)
-	rawdb.WriteCanonicalHash(db.BlockStore(), block.Hash(), block.NumberU64())
-	rawdb.WriteHeadBlockHash(db.BlockStore(), block.Hash())
-	rawdb.WriteHeadFastBlockHash(db.BlockStore(), block.Hash())
-	rawdb.WriteHeadHeaderHash(db.BlockStore(), block.Hash())
+	rawdb.WriteTd(db, block.Hash(), block.NumberU64(), block.Difficulty())
+	rawdb.WriteBlock(db, block)
+	rawdb.WriteReceipts(db, block.Hash(), block.NumberU64(), nil)
+	rawdb.WriteCanonicalHash(db, block.Hash(), block.NumberU64())
+	rawdb.WriteHeadBlockHash(db, block.Hash())
+	rawdb.WriteHeadFastBlockHash(db, block.Hash())
+	rawdb.WriteHeadHeaderHash(db, block.Hash())
 	rawdb.WriteChainConfig(db, block.Hash(), config)
 	return block, nil
 }

@@ -45,7 +45,6 @@ type Database struct {
 	lock sync.RWMutex
 
 	stateStore ethdb.Database
-	blockStore ethdb.Database
 }
 
 func (db *Database) ModifyAncients(f func(ethdb.AncientWriteOp) error) (int64, error) {
@@ -277,6 +276,12 @@ func (db *Database) Compact(start []byte, limit []byte) error {
 	return nil
 }
 
+// SyncKeyValue ensures that all pending writes are flushed to disk,
+// guaranteeing data durability up to the point.
+func (db *Database) SyncKeyValue() error {
+	return nil
+}
+
 // Len returns the number of entries currently present in the memory database.
 //
 // Note, this method is only used for testing (i.e. not public in general) and
@@ -293,13 +298,6 @@ func (db *Database) StateStoreReader() ethdb.Reader {
 		return db
 	}
 	return db.stateStore
-}
-
-func (db *Database) BlockStoreReader() ethdb.Reader {
-	if db.blockStore == nil {
-		return db
-	}
-	return db.blockStore
 }
 
 // keyvalue is a key-value tuple tagged with a deletion field to allow creating
