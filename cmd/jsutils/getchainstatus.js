@@ -7,8 +7,11 @@ program.option("--endNum <endNum>", "end num");
 program.option("--miner <miner>", "miner", "");
 program.option("--num <Num>", "validator num", 21);
 program.option("--turnLength <Num>", "the consecutive block length", 8);
+program.option("--turnLength <Num>", "the consecutive block length", 16);
 program.option("--topNum <Num>", "top num of address to be displayed", 20);
 program.option("--blockNum <Num>", "block num", 0);
+program.option("--stepLength <Num>", "step length", 115200);
+program.option("--stepNum <Num>", "step num", 1);
 program.option("--gasUsedThreshold <Num>", "gas used threshold", 5000000);
 program.option("-h, --help", "");
 
@@ -28,20 +31,22 @@ function printUsage() {
     console.log("  GetMevStatus: get mev blocks of a block range");
     console.log("  GetLargeTxs: get large txs of a block range");
     console.log("\nOptions:");
-    console.log("  --rpc       specify the url of RPC endpoint");
-    console.log("              mainnet: https://bsc-mainnet.nodereal.io/v1/e2d346d33d304b069bb4111aa1ff2868");
-    console.log("              testnet: https://bsc-testnet-dataseed.bnbchain.org");
-    console.log("  --startNum  the start block number");
-    console.log("  --endNum    the end block number");
-    console.log("  --miner     the miner address");
-    console.log("  --num       the number of blocks to be checked");
-    console.log("  --topNum    the topNum of blocks to be checked");
-    console.log("  --blockNum  the block number to be checked");
+    console.log("  --rpc        specify the url of RPC endpoint");
+    console.log("               mainnet: https://bsc-mainnet.nodereal.io/v1/cc07638d01a64904a662599433827378");
+    console.log("               testnet: https://bsc-testnet.nodereal.io/v1/cc07638d01a64904a662599433827378");
+    console.log("  --startNum   the start block number");
+    console.log("  --endNum     the end block number");
+    console.log("  --miner      the miner address");
+    console.log("  --num        the number of blocks to be checked");
+    console.log("  --topNum     the topNum of blocks to be checked");
+    console.log("  --blockNum   the block number to be checked");
+    console.log("  --stepLength the size of block num for each step, default: 115200(1 day)");
+    console.log("  --stepNum    the step num, default: 1");
     console.log("\nExample:");
     console.log("  node getchainstatus.js GetMaxTxCountInBlockRange --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000005");
-    console.log("  node getchainstatus.js GetBinaryVersion --rpc https://bsc-testnet-dataseed.bnbchain.org --num 21 --turnLength 8");
+    console.log("  node getchainstatus.js GetBinaryVersion --rpc https://bsc-testnet-dataseed.bnbchain.org --num 21 --turnLength 16");
     console.log("  node getchainstatus.js GetTopAddr --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010 --topNum 10");
-    console.log("  node getchainstatus.js GetSlashCount --rpc https://bsc-testnet-dataseed.bnbchain.org --blockNum 40000001"); // default: latest block
+    console.log("  node getchainstatus.js GetSlashCount --rpc https://bsc-testnet-dataseed.bnbchain.org --blockNum 40000001 --stepNum 1 --stepLength 115200"); // default: latest block
     console.log("  node getchainstatus.js GetPerformanceData --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010");
     console.log("  node getchainstatus.js GetBlobTxs --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010");
     console.log("  node getchainstatus.js GetFaucetStatus --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010");
@@ -168,6 +173,7 @@ const validatorMap = new Map([
     ['0x18c44f4FBEde9826C7f257d500A65a3D5A8edebc', [  'Nozti'  , '0x95E105468b3a9E158df258ee385CA873cB566bF2', '0xa76a951b947eda0b4585730049bf08338c0e679071127f0f2f7e7dce542a655d69b24e7af4586ed20efc2764044c0b3c']],
     ['0xEdB69D7AE8fE7c21a33e0491e76db241C8e09a5F', ['BlkRazor' , '0x5eBAf404d466a1cc2d02684B6A3bB1D43dCB7586', '0xb23e281776590409333b1b36019390f7fadce505f55bfb98969cd3df6660bfe873b73e73d28aeef04bac40e3f4520df1']],
     ['0xd6Ab358AD430F65EB4Aa5a1598FF2c34489dcfdE', [ 'Saturn'  , '0x54A9c15A143dBFf49539dfF4e095ec8D09464A4A', '0x835a7608cb0888fa649aa4120e81b1ab8c54c894e01b3b1d8c458563bec901ba6bb0c5f356dca5b962392872480f3b4c']],
+    ['0xCc767841fbB5b79B91EdF7a19EC5bd2F3D334fD8', [ 'Kraken'  , '0x4279baBE4293c0826810b6C59e40F9DA9e5fd45b', '0xaa7a4c76d38b9fe7f872bbc53ac172faa56c7db2ad4b4aea3af41de2c2df7738e82827f501f206ea82ad050b4ffead8a']],
     //  Testnet: Chapel
     ['0x08265dA01E1A65d62b903c7B34c08cB389bF3D99', [ 'Ararat'   , '0x341e228f22D4ec16297DD05A9d6347C74c125F66', '0x96f763f030b1adcfb369c5a5df4a18e1529baffe7feaec66db3dbd1bc06810f7f6f88b7be6645418a7e2a2a3f40514c2']],
     ['0x7f5f2cF1aec83bF0c74DF566a41aa7ed65EA84Ea', [  'Kita'    , '0x2716756EAF7F1B4f4DbB282A80efdbf96e90A644', '0x99e3849ef31887c0f880a0feb92f356f58fbd023a82f5311fc87a5883a662e9ebbbefc90bf13aa533c2438a4113804bf']],
@@ -202,6 +208,8 @@ const validatorMap = new Map([
     ['0x28D70c3756d4939DCBdEB3f0fFF5B4B36E6e327F', [ 'OmegaV'   , '0x1875ADAe6aaAED32A87DbcD2eEbf076EA86caA35', '0xb8db8ca018a14d843b560d8fabde98c3d47ad6ceea9d510d3357e2ff687acf19f9431aa180b17222a3a9328238297a1a']],
     ['0x6a5470a3B7959ab064d6815e349eD4aE2dE5210d', ['Skynet10k' , '0xDD1fD7C74BaCCA08e1b88a24199F19aB1b1b9cE4', '0x81f13afdbd6976d9784a05619405df430314e2707050b32f29ae683b9ef89d285d1a227df3e31ac147016c4c7533be70']],
     ['0xce6cCa0DE7b3EB3fd0CcE4bc38cceF473166e4f4', ['Infinity'  , '0xc8A6Bfe0834FB99340a0Df253d79B7CaE25053b8', '0xa40f553889e9de6b4fe8005a06d7335fa061ae51ef5ba2b0c4ea477fcaa8f6de1650e318cf59824462b1831a725488da']],
+    ['0xa7deE0bCAEb78849Ec4aD4e2f48688D2e9f2315B', ['KrakV'     , '0x6563AA29C30d9f80968c2fb7DFFed092a03FBdeD', '0x848ffc9a3fac00d9fbaebcb63f2b7c0a4747d9ffecd4b484073ad03d91584cb51af29870c1c8421b757f4f6fae813288']],
+    ['0x32415e630B9B3489639dEE7de21274Ab64016226', ['Kraken'     , '0x70Cd30d9216AF7A5654D245e9F5c649b811aB2eB', '0xa80ebd07bd9d717bd538413e8830f673e63dfad496c901de324be5d16b0496aee39352ecfb84fa58d8d8a67746f8ae6c']],
 ]);
 
 const builderMap = new Map([
@@ -373,6 +381,8 @@ async function getTopAddr() {
 // node getchainstatus.js GetSlashCount \
 //      --rpc https://bsc-testnet-dataseed.bnbchain.org \
 //      --blockNum(optional): the block num which is based for the slash state, default: latest block
+//      --stepLength(optional): the step of the block num, default: 115200, 115200 blocks ~= 1 day
+//      --stepNum(optional): the step num, default: 1, only show the current slash count
 async function getValidatorMoniker(consensusAddr, blockNum) {
     const minerInfo = validatorMap.get(consensusAddr);
     if (minerInfo) {
@@ -394,15 +404,15 @@ async function getOperatorAddress(consensusAddr, blockNum) {
     return opAddr;
 }
 
-async function getSlashCount() {
-    let blockNum = ethers.getNumber(program.blockNum);
+async function getSlashCountAtHeight(num) {
+    let blockNum = ethers.getNumber(num);
     if (blockNum === 0) {
         blockNum = await provider.getBlockNumber();
     }
     let slashScale = await validatorSet.maintainSlashScale({ blockTag: blockNum });
     let maxElected = await stakeHub.maxElectedValidators({ blockTag: blockNum });
-    const maintainThreshold = BigInt(50); // governable, hardcode to avoid one RPC call
-    const felonyThreshold = BigInt(150); // governable, hardcode to avoid one RPC call
+    const maintainThreshold = BigInt(200); // governable, hardcode to avoid one RPC call
+    const felonyThreshold = BigInt(600); // governable, hardcode to avoid one RPC call
 
     let block = await provider.getBlock(blockNum);
     console.log("At block", blockNum, "time", block.date);
@@ -432,6 +442,24 @@ async function getSlashCount() {
     console.log("Total slash count", totalSlash);
 }
 
+async function getSlashCount() {
+    let blockNum = ethers.getNumber(program.blockNum);
+    if (blockNum === 0) {
+        blockNum = await provider.getBlockNumber();
+    }
+    let stepLength = ethers.getNumber(program.stepLength);
+    if (stepLength === 0) {
+        stepLength = 115200;
+    }
+    let stepNum = ethers.getNumber(program.stepNum);
+    if (stepNum === 0) {
+        stepNum = 1;
+    }
+    for (let i = 0; i < stepNum; i++) {
+        await getSlashCountAtHeight(blockNum);
+        blockNum = blockNum - stepLength;
+    }
+}
 // 5.cmd: "getPerformanceData", usage:
 // node getchainstatus.js getPerformanceData \
 //      --rpc https://bsc-testnet-dataseed.bnbchain.org \
@@ -441,10 +469,10 @@ async function getPerformanceData() {
     let gasUsedTotal = 0;
     let inturnBlocks = 0;
     let justifiedBlocks = 0;
-    let turnLength = 8;
-    let lastTimestamp = null; 
+    let turnLength = 16;
+    let lastTimestamp = null;
     let parliaEnabled = true;
-    
+
     try {
         turnLength = await provider.send("parlia_getTurnLength", [ethers.toQuantity(program.startNum)]);
     } catch (error) {
@@ -748,7 +776,7 @@ async function getEip7623() {
 //      --rpc https://bsc-testnet-dataseed.bnbchain.org \
 //      --startNum(optional): default to last 100 blocks, the start block number to analyze
 //      --endNum(optional): default to latest block, the end block number to analyze
-// 
+//
 // Description:
 // Analyzes MEV (Maximal Extractable Value) blocks in a given range and displays:
 // 1. Block-by-block information including:
@@ -778,7 +806,7 @@ async function getMevStatus() {
 
     // Get the latest block number
     const latestBlock = await provider.getBlockNumber();
-    
+
     // If startNum is not specified or is 0, use last 100 blocks
     let startBlock = parseInt(program.startNum, 10);
     if (isNaN(startBlock) || startBlock === 0) {
@@ -878,43 +906,43 @@ async function getLargeTxs() {
     const gasUsedThreshold = program.gasUsedThreshold;
     const startBlock = parseInt(program.startNum);
     const size = parseInt(program.num) || 100;
-    
+
     let actualStartBlock = startBlock;
     if (isNaN(startBlock) || startBlock === 0) {
         actualStartBlock = await provider.getBlockNumber() - size;
     }
     const endBlock = actualStartBlock + size;
-    
+
     console.log(`Finding transactions with gas usage >= ${gasUsedThreshold} between blocks ${actualStartBlock} and ${endBlock-1}`);
-    
+
     // Cache for validator monikers to avoid redundant RPC calls
     const validatorCache = new Map();
-    
+
     // Process blocks in batches to avoid memory issues with large ranges
     const BATCH_SIZE = 50;
     let largeTxCount = 0;
-    
+
     for (let batchStart = actualStartBlock; batchStart < endBlock; batchStart += BATCH_SIZE) {
         const batchEnd = Math.min(batchStart + BATCH_SIZE, endBlock);
-        
+
         // Create promises for all blocks in the current batch
         const blockPromises = [];
         for (let i = batchStart; i < batchEnd; i++) {
             blockPromises.push(provider.getBlock(i, true));
         }
-        
+
         // Process all blocks in parallel
         const blocks = await Promise.all(blockPromises);
-        
+
         // Process each block
         const results = await Promise.all(blocks.map(async (blockData) => {
             if (!blockData || blockData.transactions.length === 0) {
                 return [];
             }
-            
+
             const blockResults = [];
             const potentialTxs = [];
-            
+
             // First-pass filter: check gas limit from the block data
             for (let txIndex = 0; txIndex < blockData.transactions.length; txIndex++) {
                 const txData = await blockData.getTransaction(txIndex);
@@ -925,19 +953,19 @@ async function getLargeTxs() {
             if (potentialTxs.length === 0) {
                 return [];
             }
-            
+
             // Fetch all transaction receipts in parallel
             const receiptPromises = potentialTxs.map(tx => provider.getTransactionReceipt(tx.hash));
             const receipts = await Promise.all(receiptPromises);
-            
+
             // Filter transactions by actual gas used
-            const largeTxs = potentialTxs.filter((tx, index) => 
+            const largeTxs = potentialTxs.filter((tx, index) =>
                 receipts[index] && receipts[index].gasUsed >= gasUsedThreshold
             );
             if (largeTxs.length === 0) {
                 return [];
             }
-            
+
             // Get validator moniker (use cache if available)
             let moniker;
             if (validatorCache.has(blockData.miner)) {
@@ -951,7 +979,7 @@ async function getLargeTxs() {
             for (let i = 0; i < largeTxs.length; i++) {
                 const tx = largeTxs[i];
                 const receipt = receipts[potentialTxs.findIndex(p => p.hash === tx.hash)];
-                
+
                 blockResults.push({
                     blockNumber: blockData.number,
                     difficulty: Number(blockData.difficulty),
@@ -960,28 +988,28 @@ async function getLargeTxs() {
                     miner: moniker
                 });
             }
-            
+
             return blockResults;
         }));
-        
+
         // Flatten results and log
         const flatResults = results.flat();
         largeTxCount += flatResults.length;
-        
+
         flatResults.forEach(result => {
             console.log(
-                "block:", result.blockNumber, 
-                "difficulty:", result.difficulty, 
-                "txHash:", result.txHash, 
+                "block:", result.blockNumber,
+                "difficulty:", result.difficulty,
+                "txHash:", result.txHash,
                 "gasUsed:", result.gasUsed,
                 "miner:", result.miner
             );
         });
-        
+
         // Show progress
         console.log(`Progress: ${Math.min(batchEnd, endBlock) - actualStartBlock}/${endBlock - actualStartBlock} blocks processed (${Math.round((batchEnd - actualStartBlock) * 100 / (endBlock - actualStartBlock))}%)`);
     }
-    
+
     const endTime = Date.now();
     const duration = (endTime - startTime) / 1000;
     console.log(`Found ${largeTxCount} large transactions in ${duration.toFixed(2)} seconds`);
