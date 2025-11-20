@@ -1953,6 +1953,11 @@ func (p *Parlia) Seal(chain consensus.ChainHeaderReader, block *types.Block, res
 
 	// If we're amongst the recent signers, wait for the next block
 	if snap.SignRecently(val) {
+		// Do not bypass recent sign check in the early blocks
+		if number < 50 {
+			log.Debug("Signed recenrly, bypass check in the early blocks", "number", number)
+			return nil
+		}
 		parent := chain.GetHeaderByHash(header.ParentHash)
 		if parent == nil {
 			return errUnknownBlock

@@ -377,8 +377,6 @@ func TestEnterExit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	contract := vm.GetContract(&account{}, &account{}, uint256.NewInt(0), 0)
-	defer vm.ReturnContract(contract)
 	scope := &vm.ScopeContext{
 		Contract: vm.GetContract(common.Address{}, common.Address{}, uint256.NewInt(0), 0, nil),
 	}

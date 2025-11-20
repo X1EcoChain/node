@@ -25,7 +25,7 @@ var ProtocolVersions = []uint{X1Eco1, X1Eco2, X1Eco3}
 
 // protocolLengths are the number of implemented message corresponding to
 // different protocol versions.
-var protocolLengths = map[uint]uint64{X1Eco1: 2, X1Eco2: 2, X1Eco3: 2}
+var protocolLengths = map[uint]uint64{X1Eco1: 2, X1Eco2: 4, X1Eco3: 4}
 
 // maxMessageSize is the maximum cap on the size of a protocol message.
 const maxMessageSize = 10 * 1024 * 1024
