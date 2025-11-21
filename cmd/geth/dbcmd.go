@@ -547,8 +547,6 @@ func checkStateContent(ctx *cli.Context) error {
 	)
 
 	it = rawdb.NewKeyLengthIterator(db.GetStateStore().NewIterator(prefix, start), 32)
-
-	it = rawdb.NewKeyLengthIterator(db.GetStateStore().NewIterator(prefix, start), 32)
 	for it.Next() {
 		count++
 		k := it.Key()

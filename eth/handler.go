@@ -335,10 +335,10 @@ func newHandler(config *handlerConfig) (*handler, error) {
 			return nil, errors.New("peer not found")
 		}
 		if p.bscExt == nil {
-			return nil, fmt.Errorf("peer does not support bsc protocol, peer: %v", p.ID())
+			return nil, fmt.Errorf("peer does not support x1eco protocol, peer: %v", p.ID())
 		}
 		if p.bscExt.Version() < bsc.X1Eco2 {
-			return nil, fmt.Errorf("remote peer does not support the required Bsc2 protocol version, peer: %v", p.ID())
+			return nil, fmt.Errorf("remote peer does not support the required X1Eco2 protocol version, peer: %v", p.ID())
 		}
 		res, err := p.bscExt.RequestBlocksByRange(startHeight, startHash, count)
 		if err != nil {

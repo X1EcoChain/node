@@ -1118,15 +1118,15 @@ func (s *Ethereum) reportRecentBlocksLoop() {
 	}
 }
 
-func (s *Ethereum) StartEmergencyBlockMiner(miniValidatorAddress common.Address) {
-	s.miner.SetEtherbase(miniValidatorAddress)
-	s.StartMining()
-	// s.miner.StartEmergencyBlockMiner(miniValidatorAddress)
-}
-
 func validTimeMetric(startMs, endMs int64) bool {
 	if startMs >= endMs {
 		return false
 	}
 	return endMs-startMs <= MaxBlockHandleDelayMs
+}
+
+func (s *Ethereum) StartEmergencyBlockMiner(miniValidatorAddress common.Address) {
+	s.miner.SetEtherbase(miniValidatorAddress)
+	s.StartMining()
+	// s.miner.StartEmergencyBlockMiner(miniValidatorAddress)
 }

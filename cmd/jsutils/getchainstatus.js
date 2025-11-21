@@ -6,8 +6,7 @@ program.option("--startNum <startNum>", "start num");
 program.option("--endNum <endNum>", "end num");
 program.option("--miner <miner>", "miner", "");
 program.option("--num <Num>", "validator num", 21);
-program.option("--turnLength <Num>", "the consecutive block length", 8);
-program.option("--turnLength <Num>", "the consecutive block length", 16);
+program.option("--turnLength <Num>", "the consecutive block length", 1);
 program.option("--topNum <Num>", "top num of address to be displayed", 20);
 program.option("--blockNum <Num>", "block num", 0);
 program.option("--stepLength <Num>", "step length", 115200);
@@ -469,7 +468,7 @@ async function getPerformanceData() {
     let gasUsedTotal = 0;
     let inturnBlocks = 0;
     let justifiedBlocks = 0;
-    let turnLength = 16;
+    let turnLength = 1;
     let lastTimestamp = null;
     let parliaEnabled = true;
 

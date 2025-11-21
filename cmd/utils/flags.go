@@ -2183,10 +2183,6 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
 		cfg.BlockHistory = 0
 		log.Warn("Disabled partial block reserve for archive node")
 	}
-	if ctx.String(GCModeFlag.Name) == "archive" && cfg.BlockHistory != 0 {
-		cfg.BlockHistory = 0
-		log.Warn("Disabled partial block reserve for archive node")
-	}
 	if ctx.IsSet(CacheFlag.Name) || ctx.IsSet(CacheTrieFlag.Name) {
 		cfg.TrieCleanCache = ctx.Int(CacheFlag.Name) * ctx.Int(CacheTrieFlag.Name) / 100
 	}
