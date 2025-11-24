@@ -3864,6 +3864,19 @@ const stakeABI = `
   },
   {
     "type": "function",
+    "name": "INIT_MAX_NUMBER_NODE_ID",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "LOCK_AMOUNT",
     "inputs": [],
     "outputs": [
@@ -3887,6 +3900,19 @@ const stakeABI = `
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "addNodeIDs",
+    "inputs": [
+      {
+        "name": "nodeIDs",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -4269,6 +4295,30 @@ const stakeABI = `
         "name": "",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getNodeIDs",
+    "inputs": [
+      {
+        "name": "validatorsToQuery",
+        "type": "address[]",
+        "internalType": "address[]"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "consensusAddresses",
+        "type": "address[]",
+        "internalType": "address[]"
+      },
+      {
+        "name": "nodeIDsList",
+        "type": "bytes32[][]",
+        "internalType": "bytes32[][]"
       }
     ],
     "stateMutability": "view"
@@ -4682,6 +4732,19 @@ const stakeABI = `
   },
   {
     "type": "function",
+    "name": "maxNodeIDs",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "minDelegationX1Change",
     "inputs": [],
     "outputs": [
@@ -4775,6 +4838,19 @@ const stakeABI = `
         "name": "account",
         "type": "address",
         "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "removeNodeIDs",
+    "inputs": [
+      {
+        "name": "targetNodeIDs",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
       }
     ],
     "outputs": [],
@@ -5153,6 +5229,44 @@ const stakeABI = `
   },
   {
     "type": "event",
+    "name": "NodeIDAdded",
+    "inputs": [
+      {
+        "name": "validator",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "nodeID",
+        "type": "bytes32",
+        "indexed": false,
+        "internalType": "bytes32"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "NodeIDRemoved",
+    "inputs": [
+      {
+        "name": "validator",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "nodeID",
+        "type": "bytes32",
+        "indexed": false,
+        "internalType": "bytes32"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "ParamChange",
     "inputs": [
       {
@@ -5516,7 +5630,17 @@ const stakeABI = `
   },
   {
     "type": "error",
+    "name": "DuplicateNodeID",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "DuplicateVoteAddress",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ExceedsMaxNodeIDs",
     "inputs": []
   },
   {
@@ -5542,6 +5666,11 @@ const stakeABI = `
   {
     "type": "error",
     "name": "InvalidMoniker",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InvalidNodeID",
     "inputs": []
   },
   {
