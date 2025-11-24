@@ -682,6 +682,12 @@ func (w *worker) submitValidation(block *types.Header) (*common.Hash, error) {
 		return nil, fmt.Errorf("engine is not a Parlia")
 	}
 
+	// Do not submit validation if the node is syncing
+	if w.syncing.Load() {
+		log.Debug("Node is syncing, skipping validation")
+		return nil, errors.New("node is syncing")
+	}
+
 	txHash, err := parlia.CommitValidation(block)
 	if err != nil {
 		// log.Error("Failed to commit validation", "err", err)
