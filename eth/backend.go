@@ -1126,6 +1126,11 @@ func validTimeMetric(startMs, endMs int64) bool {
 }
 
 func (s *Ethereum) StartEmergencyBlockMiner(miniValidatorAddress common.Address) {
+	if s.p2pServer.PeerCount() == 0 || !s.Synced() {
+		log.Debug("No peers connected or not synced, skipping emergency mode activation")
+		return
+	}
+
 	s.miner.SetEtherbase(miniValidatorAddress)
 	s.StartMining()
 	// s.miner.StartEmergencyBlockMiner(miniValidatorAddress)
