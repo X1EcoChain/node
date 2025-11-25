@@ -1,4 +1,9 @@
 # Changelog
+## v1.9.4
+merge bsc v1.6.3 changes
+minivalidator will not commit new validations when the node is not synced
+minivalidator will not activate emergency mode if no peers are connected
+
 ## v1.9.0
 ### FEATURE
 config: add maxwell upgrade for Maculatus network
