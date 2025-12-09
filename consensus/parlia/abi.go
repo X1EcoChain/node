@@ -5824,7 +5824,7 @@ const stakeABI = `
 ]
 `
 
-const miniValidatorABI = `
+const miniValidatorABIBeforeMelanochaita = `
 [
     {
         "type": "receive",
@@ -7908,6 +7908,2296 @@ const miniValidatorABI = `
     {
         "type": "error",
         "name": "NoMoreFelonyAllowed",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "NotPaused",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "OnlyCoinbase",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "OnlyOwner",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "OnlyProtector",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "OnlySelfDelegation",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "OnlySystemContract",
+        "inputs": [
+            {
+                "name": "systemContract",
+                "type": "address",
+                "internalType": "address"
+            }
+        ]
+    },
+    {
+        "type": "error",
+        "name": "OnlyZeroGasPrice",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "RewardAlreadyDeposited",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "SameMiniValidator",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "SelfDelegationNotEnough",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "TransferFailed",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "UnknownParam",
+        "inputs": [
+            {
+                "name": "key",
+                "type": "string",
+                "internalType": "string"
+            },
+            {
+                "name": "value",
+                "type": "bytes",
+                "internalType": "bytes"
+            }
+        ]
+    },
+    {
+        "type": "error",
+        "name": "UpdateTooFrequently",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "VoteAddressExpired",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "WrongTurn",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "ZeroShares",
+        "inputs": []
+    }
+]
+`
+
+const miniValidatorABI = `
+[
+    {
+        "type": "receive",
+        "stateMutability": "payable"
+    },
+    {
+        "type": "function",
+        "name": "DEAD_ADDRESS",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "INIT_NUM_OF_ACTIVE_MINI_VALIDATORS",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "LOCK_AMOUNT",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "REDELEGATE_FEE_RATE_BASE",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "VALIDATION_GRACE_BLOCKS",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "addToBlackList",
+        "inputs": [
+            {
+                "name": "account",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "addToMiniValidatorWhitelist",
+        "inputs": [
+            {
+                "name": "_consensusAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "agentToOperator",
+        "inputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "blackList",
+        "inputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "claim",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "requestNumber",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "claimBatch",
+        "inputs": [
+            {
+                "name": "operatorAddresses",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "requestNumbers",
+                "type": "uint256[]",
+                "internalType": "uint256[]"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "commitValidation",
+        "inputs": [
+            {
+                "name": "height",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "blockHash",
+                "type": "bytes32",
+                "internalType": "bytes32"
+            },
+            {
+                "name": "signature",
+                "type": "bytes",
+                "internalType": "bytes"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "consensusExpiration",
+        "inputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "consensusToOperator",
+        "inputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "createMiniValidator",
+        "inputs": [
+            {
+                "name": "amount",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "consensusAddress",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "commission",
+                "type": "tuple",
+                "internalType": "struct MiniValidators.Commission",
+                "components": [
+                    {
+                        "name": "rate",
+                        "type": "uint64",
+                        "internalType": "uint64"
+                    },
+                    {
+                        "name": "maxRate",
+                        "type": "uint64",
+                        "internalType": "uint64"
+                    },
+                    {
+                        "name": "maxChangeRate",
+                        "type": "uint64",
+                        "internalType": "uint64"
+                    }
+                ]
+            },
+            {
+                "name": "description",
+                "type": "tuple",
+                "internalType": "struct MiniValidators.Description",
+                "components": [
+                    {
+                        "name": "moniker",
+                        "type": "string",
+                        "internalType": "string"
+                    },
+                    {
+                        "name": "identity",
+                        "type": "string",
+                        "internalType": "string"
+                    },
+                    {
+                        "name": "website",
+                        "type": "string",
+                        "internalType": "string"
+                    },
+                    {
+                        "name": "details",
+                        "type": "string",
+                        "internalType": "string"
+                    }
+                ]
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "payable"
+    },
+    {
+        "type": "function",
+        "name": "delegate",
+        "inputs": [
+            {
+                "name": "amount",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "delegateVotePower",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "payable"
+    },
+    {
+        "type": "function",
+        "name": "depositReward",
+        "inputs": [
+            {
+                "name": "height",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "payable"
+    },
+    {
+        "type": "function",
+        "name": "downtimeJailTime",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "downtimeSlash",
+        "inputs": [
+            {
+                "name": "miniValidator",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "downtimeSlashAmount",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "editCommissionRate",
+        "inputs": [
+            {
+                "name": "commissionRate",
+                "type": "uint64",
+                "internalType": "uint64"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "editConsensusAddress",
+        "inputs": [
+            {
+                "name": "newConsensusAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "editDescription",
+        "inputs": [
+            {
+                "name": "description",
+                "type": "tuple",
+                "internalType": "struct MiniValidators.Description",
+                "components": [
+                    {
+                        "name": "moniker",
+                        "type": "string",
+                        "internalType": "string"
+                    },
+                    {
+                        "name": "identity",
+                        "type": "string",
+                        "internalType": "string"
+                    },
+                    {
+                        "name": "website",
+                        "type": "string",
+                        "internalType": "string"
+                    },
+                    {
+                        "name": "details",
+                        "type": "string",
+                        "internalType": "string"
+                    }
+                ]
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "editVoteAddress",
+        "inputs": [
+            {
+                "name": "newVoteAddress",
+                "type": "bytes",
+                "internalType": "bytes"
+            },
+            {
+                "name": "blsProof",
+                "type": "bytes",
+                "internalType": "bytes"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "felony",
+        "inputs": [
+            {
+                "name": "miniValidator",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "felonyJailTime",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "felonySlashAmount",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getActiveMiniValidators",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "",
+                "type": "bytes[]",
+                "internalType": "bytes[]"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getAvailableReward",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getBackupValidatorsList",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "consensusAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "voteAddrs",
+                "type": "bytes[]",
+                "internalType": "bytes[]"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getCurrentMiniValidatorSet",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "",
+                "type": "address[]",
+                "internalType": "address[]"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getLivingMiniValidators",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "",
+                "type": "bytes[]",
+                "internalType": "bytes[]"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorAgent",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorBasicInfo",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "createdTime",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "jailed",
+                "type": "bool",
+                "internalType": "bool"
+            },
+            {
+                "name": "jailUntil",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorCommission",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "tuple",
+                "internalType": "struct MiniValidators.Commission",
+                "components": [
+                    {
+                        "name": "rate",
+                        "type": "uint64",
+                        "internalType": "uint64"
+                    },
+                    {
+                        "name": "maxRate",
+                        "type": "uint64",
+                        "internalType": "uint64"
+                    },
+                    {
+                        "name": "maxChangeRate",
+                        "type": "uint64",
+                        "internalType": "uint64"
+                    }
+                ]
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorConsensusAddress",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "consensusAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorCreditContract",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "creditContract",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorDescription",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "tuple",
+                "internalType": "struct MiniValidators.Description",
+                "components": [
+                    {
+                        "name": "moniker",
+                        "type": "string",
+                        "internalType": "string"
+                    },
+                    {
+                        "name": "identity",
+                        "type": "string",
+                        "internalType": "string"
+                    },
+                    {
+                        "name": "website",
+                        "type": "string",
+                        "internalType": "string"
+                    },
+                    {
+                        "name": "details",
+                        "type": "string",
+                        "internalType": "string"
+                    }
+                ]
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorElectionInfo",
+        "inputs": [
+            {
+                "name": "offset",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "limit",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "consensusAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "votingPowers",
+                "type": "uint256[]",
+                "internalType": "uint256[]"
+            },
+            {
+                "name": "voteAddrs",
+                "type": "bytes[]",
+                "internalType": "bytes[]"
+            },
+            {
+                "name": "totalLength",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorLastValidationHeight",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorRewardRecord",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "index",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorTotalPooledTokenRecord",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "index",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorUpdateTime",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidatorVoteAddress",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "voteAddress",
+                "type": "bytes",
+                "internalType": "bytes"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getMiniValidators",
+        "inputs": [
+            {
+                "name": "offset",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "limit",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "operatorAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "creditAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "totalLength",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getProtector",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getSkippedValidations",
+        "inputs": [
+            {
+                "name": "from",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "to",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256[]",
+                "internalType": "uint256[]"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getValidationMessage",
+        "inputs": [
+            {
+                "name": "height",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "blockHash",
+                "type": "bytes32",
+                "internalType": "bytes32"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bytes32",
+                "internalType": "bytes32"
+            }
+        ],
+        "stateMutability": "pure"
+    },
+    {
+        "type": "function",
+        "name": "initialize",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "isCurrentMiniValidator",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "isDelegationEnabled",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "isPaused",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "isSlashingEnabled",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "lastSetUpdateHeight",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "lastValidationHeight",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "maxElectedMiniValidators",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "maxFelonyBetweenBreatheBlock",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "maxNumOfActiveMiniValidators",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "maxNumOfMiniValidators",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "minDelegationTokenChange",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "minSelfDelegationToken",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "miniValidatorIndex",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "miniValidatorWhitelist",
+        "inputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "misdemeanor",
+        "inputs": [
+            {
+                "name": "miniValidator",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "misdemeanorJailTime",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "misdemeanorSlashAmount",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "numOfJailed",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "numOfWhitelistedMiniValidators",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "pause",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "redelegate",
+        "inputs": [
+            {
+                "name": "srcMiniValidator",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "dstMiniValidator",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "shares",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "delegateVotePower",
+                "type": "bool",
+                "internalType": "bool"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "redelegateFeeRate",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "removeFromBlackList",
+        "inputs": [
+            {
+                "name": "account",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "removeFromMiniValidatorWhitelist",
+        "inputs": [
+            {
+                "name": "_consensusAddrs",
+                "type": "address[]",
+                "internalType": "address[]"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "resume",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "syncGovToken",
+        "inputs": [
+            {
+                "name": "operatorAddresses",
+                "type": "address[]",
+                "internalType": "address[]"
+            },
+            {
+                "name": "account",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "transferGasLimit",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "unbondPeriod",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "undelegate",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "shares",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "unjail",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "updateAgent",
+        "inputs": [
+            {
+                "name": "newAgent",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "updateMiniValidatorSet",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "updateParam",
+        "inputs": [
+            {
+                "name": "key",
+                "type": "string",
+                "internalType": "string"
+            },
+            {
+                "name": "value",
+                "type": "bytes",
+                "internalType": "bytes"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "validations",
+        "inputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "hash",
+                "type": "bytes32",
+                "internalType": "bytes32"
+            },
+            {
+                "name": "miniValidator",
+                "type": "address",
+                "internalType": "address"
+            },
+            {
+                "name": "reward",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "timestamp",
+                "type": "uint256",
+                "internalType": "uint256"
+            },
+            {
+                "name": "state",
+                "type": "uint8",
+                "internalType": "enum MiniValidators.ValidationState"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "voteExpiration",
+        "inputs": [
+            {
+                "name": "",
+                "type": "bytes",
+                "internalType": "bytes"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "voteToOperator",
+        "inputs": [
+            {
+                "name": "",
+                "type": "bytes",
+                "internalType": "bytes"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "withdrawReward",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "event",
+        "name": "ActiveMiniValidatorsUpdated",
+        "inputs": [],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "AgentChanged",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "oldAgent",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "newAgent",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "BlackListed",
+        "inputs": [
+            {
+                "name": "target",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "Claimed",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "delegator",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "tokenAmount",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "CommissionRateEdited",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "newCommissionRate",
+                "type": "uint64",
+                "indexed": false,
+                "internalType": "uint64"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "ConsensusAddressEdited",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "newConsensusAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "Delegated",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "delegator",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "shares",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            },
+            {
+                "name": "tokenAmount",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "DescriptionEdited",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "Initialized",
+        "inputs": [
+            {
+                "name": "version",
+                "type": "uint8",
+                "indexed": false,
+                "internalType": "uint8"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "MiniValidatorCreated",
+        "inputs": [
+            {
+                "name": "consensusAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "creditContract",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "MiniValidatorEmptyJailed",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "MiniValidatorJailed",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "MiniValidatorSkipped",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "slashSuccess",
+                "type": "bool",
+                "indexed": false,
+                "internalType": "bool"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "MiniValidatorSlashed",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "jailUntil",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            },
+            {
+                "name": "slashAmount",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            },
+            {
+                "name": "slashType",
+                "type": "uint8",
+                "indexed": false,
+                "internalType": "enum MiniValidators.SlashType"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "MiniValidatorUnjailed",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "ParamChange",
+        "inputs": [
+            {
+                "name": "key",
+                "type": "string",
+                "indexed": false,
+                "internalType": "string"
+            },
+            {
+                "name": "value",
+                "type": "bytes",
+                "indexed": false,
+                "internalType": "bytes"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "Paused",
+        "inputs": [],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "ProtectorChanged",
+        "inputs": [
+            {
+                "name": "oldProtector",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "newProtector",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "Redelegated",
+        "inputs": [
+            {
+                "name": "srcValidator",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "dstValidator",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "delegator",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "oldShares",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            },
+            {
+                "name": "newShares",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            },
+            {
+                "name": "tokenAmount",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "Resumed",
+        "inputs": [],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "RewardDistributeFailed",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "failReason",
+                "type": "bytes",
+                "indexed": false,
+                "internalType": "bytes"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "RewardDistributed",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "reward",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "RewardWithdrawn",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "amount",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "StakeCreditInitialized",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "creditContract",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "UnBlackListed",
+        "inputs": [
+            {
+                "name": "target",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "Undelegated",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "delegator",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "shares",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            },
+            {
+                "name": "tokenAmount",
+                "type": "uint256",
+                "indexed": false,
+                "internalType": "uint256"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "VoteAddressEdited",
+        "inputs": [
+            {
+                "name": "operatorAddress",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "newVoteAddress",
+                "type": "bytes",
+                "indexed": false,
+                "internalType": "bytes"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "error",
+        "name": "AlreadyPaused",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "AlreadySlashed",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "ConsensusAddressExpired",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "DelegationAmountTooSmall",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "DuplicateConsensusAddress",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "DuplicateMoniker",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "DuplicateVoteAddress",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InBlackList",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidAgent",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidBlockHash",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidBlockNumber",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidCommission",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidConsensusAddress",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidMiniValidator",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidMoniker",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidRequest",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidSignature",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidSynPackage",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidValidatonState",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "InvalidValue",
+        "inputs": [
+            {
+                "name": "key",
+                "type": "string",
+                "internalType": "string"
+            },
+            {
+                "name": "value",
+                "type": "bytes",
+                "internalType": "bytes"
+            }
+        ]
+    },
+    {
+        "type": "error",
+        "name": "InvalidVoteAddress",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "JailTimeNotExpired",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "MiniValidatorExisted",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "MiniValidatorNotExisted",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "MiniValidatorNotJailed",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "NoMoreFelonyAllowed",
+        "inputs": []
+    },
+    {
+        "type": "error",
+        "name": "NotEnoughAllowance",
         "inputs": []
     },
     {

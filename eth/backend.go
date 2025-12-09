@@ -289,6 +289,10 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 		chainConfig.VerkleTime = config.OverrideVerkle
 		overrides.OverrideVerkle = config.OverrideVerkle
 	}
+	if config.OverrideMelanochaita != nil {
+		chainConfig.MelanochaitaTime = config.OverrideMelanochaita
+		overrides.OverrideMelanochaita = config.OverrideMelanochaita
+	}
 
 	// startup ancient freeze
 	freezeDb := chainDb

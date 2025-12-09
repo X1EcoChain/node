@@ -210,6 +210,9 @@ type Config struct {
 	// OverrideFermi (TODO: remove after the fork)
 	OverrideFermi *uint64 `toml:",omitempty"`
 
+	// OverrideMelanochaita (TODO: remove after the fork)
+	OverrideMelanochaita *uint64 `toml:",omitempty"`
+
 	// OverrideOsaka (TODO: remove after the fork)
 	OverrideOsaka *uint64 `toml:",omitempty"`
 

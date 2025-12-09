@@ -266,15 +266,16 @@ type Parlia struct {
 
 	lock sync.RWMutex // Protects the signer fields
 
-	ethAPI                     *ethapi.BlockChainAPI
-	txAPI                      *ethapi.TransactionAPI
-	traceAPI                   *tracers.API
-	VotePool                   consensus.VotePool
-	validatorSetABIBeforeLuban abi.ABI
-	validatorSetABI            abi.ABI
-	slashABI                   abi.ABI
-	stakeHubABI                abi.ABI
-	miniValidatorABI           abi.ABI
+	ethAPI                             *ethapi.BlockChainAPI
+	txAPI                              *ethapi.TransactionAPI
+	traceAPI                           *tracers.API
+	VotePool                           consensus.VotePool
+	validatorSetABIBeforeLuban         abi.ABI
+	validatorSetABI                    abi.ABI
+	slashABI                           abi.ABI
+	stakeHubABI                        abi.ABI
+	miniValidatorABI                   abi.ABI
+	miniValidatorABIBeforeMelanochaita abi.ABI
 
 	// The fields below are for testing only
 	fakeDiff bool // Skip difficulty verifications
@@ -311,22 +312,27 @@ func New(
 	if err != nil {
 		panic(err)
 	}
+	mvABIBeforeMelanochaita, err := abi.JSON(strings.NewReader(miniValidatorABIBeforeMelanochaita))
+	if err != nil {
+		panic(err)
+	}
 	c := &Parlia{
-		chainConfig:                chainConfig,
-		config:                     parliaConfig,
-		genesisHash:                genesisHash,
-		db:                         db,
-		ethAPI:                     ethAPI,
-		txAPI:                      nil,
-		recentSnaps:                lru.NewCache[common.Hash, *Snapshot](inMemorySnapshots),
-		recentHeaders:              lru.NewCache[string, common.Hash](inMemoryHeaders),
-		signatures:                 lru.NewCache[common.Hash, common.Address](inMemorySignatures),
-		validatorSetABIBeforeLuban: vABIBeforeLuban,
-		validatorSetABI:            vABI,
-		slashABI:                   sABI,
-		stakeHubABI:                stABI,
-		miniValidatorABI:           mvABI,
-		signer:                     types.LatestSigner(chainConfig),
+		chainConfig:                        chainConfig,
+		config:                             parliaConfig,
+		genesisHash:                        genesisHash,
+		db:                                 db,
+		ethAPI:                             ethAPI,
+		txAPI:                              nil,
+		recentSnaps:                        lru.NewCache[common.Hash, *Snapshot](inMemorySnapshots),
+		recentHeaders:                      lru.NewCache[string, common.Hash](inMemoryHeaders),
+		signatures:                         lru.NewCache[common.Hash, common.Address](inMemorySignatures),
+		validatorSetABIBeforeLuban:         vABIBeforeLuban,
+		validatorSetABI:                    vABI,
+		slashABI:                           sABI,
+		stakeHubABI:                        stABI,
+		miniValidatorABI:                   mvABI,
+		miniValidatorABIBeforeMelanochaita: mvABIBeforeMelanochaita,
+		signer:                             types.LatestSigner(chainConfig),
 	}
 
 	return c

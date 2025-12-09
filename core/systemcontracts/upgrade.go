@@ -21,6 +21,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/systemcontracts/luban"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/maculatus"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/maxwell"
+	"github.com/ethereum/go-ethereum/core/systemcontracts/melanochaita"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/mirror"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/moran"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/niels"
@@ -100,6 +101,8 @@ var (
 	maculatusUpgrade = make(map[string]*Upgrade)
 
 	fermiUpgrade = make(map[string]*Upgrade)
+
+	melanochaitaUpgrade = make(map[string]*Upgrade)
 )
 
 func init() {
@@ -1082,6 +1085,28 @@ func init() {
 			},
 		},
 	}
+
+	melanochaitaUpgrade[maculatusNet] = &Upgrade{
+		UpgradeName: "melanochaita",
+		Configs: []*UpgradeConfig{
+			{
+				ContractAddr: common.HexToAddress(MiniValidatorContract),
+				CommitUrl:    "3b0f7cfb3ce10c61324a1f45d5cc56b0beea4778",
+				Code:         melanochaita.MaculatusMiniValidatorsContract,
+			},
+		},
+	}
+
+	melanochaitaUpgrade[devNet] = &Upgrade{
+		UpgradeName: "melanochaita",
+		Configs: []*UpgradeConfig{
+			{
+				ContractAddr: common.HexToAddress(MiniValidatorContract),
+				CommitUrl:    "3b0f7cfb3ce10c61324a1f45d5cc56b0beea4778",
+				Code:         melanochaita.MaculatusMiniValidatorsContract,
+			},
+		},
+	}
 }
 
 func TryUpdateBuildInSystemContract(config *params.ChainConfig, blockNumber *big.Int, lastBlockTime uint64, blockTime uint64, statedb vm.StateDB, atBlockBegin bool) {
@@ -1205,6 +1230,10 @@ func upgradeBuildInSystemContract(config *params.ChainConfig, blockNumber *big.I
 
 	if config.IsOnFermi(blockNumber, lastBlockTime, blockTime) {
 		applySystemContractUpgrade(fermiUpgrade[network], blockNumber, statedb, logger)
+	}
+
+	if config.IsOnMelanochaita(blockNumber, lastBlockTime, blockTime) {
+		applySystemContractUpgrade(melanochaitaUpgrade[network], blockNumber, statedb, logger)
 	}
 
 	/*

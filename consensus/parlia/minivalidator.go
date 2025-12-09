@@ -117,13 +117,19 @@ func (p *Parlia) updateMiniValidatorSet(state vm.StateDB, header *types.Header, 
 	}
 
 	log.Debug("updateMiniValidatorSet", "validatorItems", validatorItems, "maxElectedMiniValidators", maxElectedMiniValidators)
-	// 2. sort by voting power
-	eValidators, eVotingPowers, eVoteAddrs := getTopValidatorsByVotingPower(validatorItems, maxElectedMiniValidators)
+	abi := p.miniValidatorABI
+	var packArgs []interface{}
+	if !p.chainConfig.IsMelanochaita(header.Number, header.Time) {
+		// 2. sort by voting power if before melanochaita
+		abi = p.miniValidatorABIBeforeMelanochaita
+		eValidators, eVotingPowers, eVoteAddrs := getTopValidatorsByVotingPower(validatorItems, maxElectedMiniValidators)
+		log.Debug("updateMiniValidatorSet", "eValidators", eValidators, "eVotingPowers", eVotingPowers, "eVoteAddrs", eVoteAddrs)
+		packArgs = []interface{}{eValidators}
+	}
 
-	log.Debug("updateMiniValidatorSet", "eValidators", eValidators, "eVotingPowers", eVotingPowers, "eVoteAddrs", eVoteAddrs)
 	// 3. update validator set to system contract
 	method := "updateMiniValidatorSet"
-	data, err := p.miniValidatorABI.Pack(method, eValidators)
+	data, err := abi.Pack(method, packArgs...)
 	if err != nil {
 		log.Error("Unable to pack tx for updateMiniValidatorSet", "error", err)
 		return err
