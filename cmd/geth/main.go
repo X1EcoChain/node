@@ -77,6 +77,8 @@ var (
 		utils.OverrideMaxwell,
 		utils.OverrideFermi,
 		utils.OverrideMelanochaita,
+		utils.OverrideOsaka,
+		utils.OverrideMendel,
 		utils.OverrideVerkle,
 		utils.OverrideFullImmutabilityThreshold,
 		utils.OverrideMinBlocksForBlobRequests,
@@ -130,7 +132,7 @@ var (
 		// utils.CacheNoPrefetchFlag,
 		utils.CacheEnableSharedStorageFlag,
 		utils.CachePreimagesFlag,
-		utils.MultiDataBaseFlag,
+		// utils.MultiDataBaseFlag,
 		utils.PruneAncientDataFlag, // deprecated
 		utils.CacheLogSizeFlag,
 		utils.FDLimitFlag,

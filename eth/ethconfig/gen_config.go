@@ -76,8 +76,10 @@ func (c Config) MarshalTOML() (interface{}, error) {
 		OverrideFermi             *uint64 `toml:",omitempty"`
 		OverrideMelanochaita      *uint64 `toml:",omitempty"`
 		OverrideOsaka             *uint64 `toml:",omitempty"`
+		OverrideMendel            *uint64 `toml:",omitempty"`
 		OverrideVerkle            *uint64 `toml:",omitempty"`
 		BlobExtraReserve          uint64
+		EnableOpcodeOptimizing    bool
 		EnableIncrSnapshots       bool
 		IncrSnapshotPath          string
 		IncrSnapshotBlockInterval uint64
@@ -85,7 +87,6 @@ func (c Config) MarshalTOML() (interface{}, error) {
 		IncrSnapshotKeptBlocks    uint64
 		UseRemoteIncrSnapshot     bool
 		RemoteIncrSnapshotURL     string
-		EnableOpcodeOptimizing    bool
 	}
 	var enc Config
 	enc.Genesis = c.Genesis
@@ -146,6 +147,7 @@ func (c Config) MarshalTOML() (interface{}, error) {
 	enc.OverrideFermi = c.OverrideFermi
 	enc.OverrideMelanochaita = c.OverrideMelanochaita
 	enc.OverrideOsaka = c.OverrideOsaka
+	enc.OverrideMendel = c.OverrideMendel
 	enc.OverrideVerkle = c.OverrideVerkle
 	enc.BlobExtraReserve = c.BlobExtraReserve
 	enc.EnableOpcodeOptimizing = c.EnableOpcodeOptimizing
@@ -220,8 +222,10 @@ func (c *Config) UnmarshalTOML(unmarshal func(interface{}) error) error {
 		OverrideFermi             *uint64 `toml:",omitempty"`
 		OverrideMelanochaita      *uint64 `toml:",omitempty"`
 		OverrideOsaka             *uint64 `toml:",omitempty"`
+		OverrideMendel            *uint64 `toml:",omitempty"`
 		OverrideVerkle            *uint64 `toml:",omitempty"`
 		BlobExtraReserve          *uint64
+		EnableOpcodeOptimizing    *bool
 		EnableIncrSnapshots       *bool
 		IncrSnapshotPath          *string
 		IncrSnapshotBlockInterval *uint64
@@ -229,7 +233,6 @@ func (c *Config) UnmarshalTOML(unmarshal func(interface{}) error) error {
 		IncrSnapshotKeptBlocks    *uint64
 		UseRemoteIncrSnapshot     *bool
 		RemoteIncrSnapshotURL     *string
-		EnableOpcodeOptimizing    *bool
 	}
 	var dec Config
 	if err := unmarshal(&dec); err != nil {
@@ -408,6 +411,9 @@ func (c *Config) UnmarshalTOML(unmarshal func(interface{}) error) error {
 	}
 	if dec.OverrideOsaka != nil {
 		c.OverrideOsaka = dec.OverrideOsaka
+	}
+	if dec.OverrideMendel != nil {
+		c.OverrideMendel = dec.OverrideMendel
 	}
 	if dec.OverrideVerkle != nil {
 		c.OverrideVerkle = dec.OverrideVerkle
