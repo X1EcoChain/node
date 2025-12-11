@@ -1,4 +1,8 @@
 # Changelog
+## v1.10.0
+implement melanochaita hardfork upgrade
+merge bsc v1.6.4 changes
+
 ## v1.9.4
 merge bsc v1.6.3 changes
 minivalidator will not commit new validations when the node is not synced
