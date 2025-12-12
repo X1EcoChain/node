@@ -379,8 +379,8 @@ var (
 		PragueTime:          newUint64(1761072600), // 2025-10-21 6:50:00 PM UTC
 		LorentzTime:         newUint64(1761072900), // 2025-10-21 6:55:00 PM UTC
 		MaxwellTime:         newUint64(1761073200), // 2025-10-21 7:00:00 PM UTC
-		MelanochaitaTime:    newUint64(0),          // ????-??-?? ?:??:?? PM UTC
-		FermiTime:           nil,
+		MelanochaitaTime:    newUint64(1765980000), // 2025-12-17 2:00:00 PM UTC
+		FermiTime:           newUint64(1765980000), // 2025-12-17 2:00:00 PM UTC
 		Parlia:              &ParliaConfig{},
 		BlobScheduleConfig: &BlobScheduleConfig{
 			Cancun: DefaultCancunBlobConfig,
