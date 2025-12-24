@@ -75,6 +75,7 @@ func (c Config) MarshalTOML() (interface{}, error) {
 		OverrideMaxwell           *uint64 `toml:",omitempty"`
 		OverrideFermi             *uint64 `toml:",omitempty"`
 		OverrideMelanochaita      *uint64 `toml:",omitempty"`
+		OverrideAtrox             *uint64 `toml:",omitempty"`
 		OverrideOsaka             *uint64 `toml:",omitempty"`
 		OverrideMendel            *uint64 `toml:",omitempty"`
 		OverrideVerkle            *uint64 `toml:",omitempty"`
@@ -146,6 +147,7 @@ func (c Config) MarshalTOML() (interface{}, error) {
 	enc.OverrideMaxwell = c.OverrideMaxwell
 	enc.OverrideFermi = c.OverrideFermi
 	enc.OverrideMelanochaita = c.OverrideMelanochaita
+	enc.OverrideAtrox = c.OverrideAtrox
 	enc.OverrideOsaka = c.OverrideOsaka
 	enc.OverrideMendel = c.OverrideMendel
 	enc.OverrideVerkle = c.OverrideVerkle
@@ -221,6 +223,7 @@ func (c *Config) UnmarshalTOML(unmarshal func(interface{}) error) error {
 		OverrideMaxwell           *uint64 `toml:",omitempty"`
 		OverrideFermi             *uint64 `toml:",omitempty"`
 		OverrideMelanochaita      *uint64 `toml:",omitempty"`
+		OverrideAtrox             *uint64 `toml:",omitempty"`
 		OverrideOsaka             *uint64 `toml:",omitempty"`
 		OverrideMendel            *uint64 `toml:",omitempty"`
 		OverrideVerkle            *uint64 `toml:",omitempty"`
@@ -408,6 +411,9 @@ func (c *Config) UnmarshalTOML(unmarshal func(interface{}) error) error {
 	}
 	if dec.OverrideMelanochaita != nil {
 		c.OverrideMelanochaita = dec.OverrideMelanochaita
+	}
+	if dec.OverrideAtrox != nil {
+		c.OverrideAtrox = dec.OverrideAtrox
 	}
 	if dec.OverrideOsaka != nil {
 		c.OverrideOsaka = dec.OverrideOsaka

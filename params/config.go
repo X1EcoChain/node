@@ -381,6 +381,7 @@ var (
 		MaxwellTime:         newUint64(1761073200), // 2025-10-21 7:00:00 PM UTC
 		MelanochaitaTime:    newUint64(1765980000), // 2025-12-17 2:00:00 PM UTC
 		FermiTime:           newUint64(1765980000), // 2025-12-17 2:00:00 PM UTC
+		AtroxTime:           nil,                   // not set yet
 		Parlia:              &ParliaConfig{},
 		BlobScheduleConfig: &BlobScheduleConfig{
 			Cancun: DefaultCancunBlobConfig,
@@ -715,6 +716,7 @@ type ChainConfig struct {
 	MendelTime       *uint64 `json:"mendelTime,omitempty"`       // Mendel switch time (nil = no fork, 0 = already on mendel)
 	VerkleTime       *uint64 `json:"verkleTime,omitempty"`       // Verkle switch time (nil = no fork, 0 = already on verkle)
 	MelanochaitaTime *uint64 `json:"melanochaitaTime,omitempty"` // Melanochaita switch time (nil = no fork, 0 = already on melanochaita)
+	AtroxTime        *uint64 `json:"atroxTime,omitempty"`        // Atrox switch time (nil = no fork, 0 = already on atrox)
 
 	// TerminalTotalDifficulty is the amount of total difficulty reached by
 	// the network that triggers the consensus upgrade.
@@ -900,6 +902,11 @@ func (c *ChainConfig) String() string {
 		MelanochaitaTime = big.NewInt(0).SetUint64(*c.MelanochaitaTime)
 	}
 
+	var AtroxTime *big.Int
+	if c.AtroxTime != nil {
+		AtroxTime = big.NewInt(0).SetUint64(*c.AtroxTime)
+	}
+
 	var OsakaTime *big.Int
 	if c.OsakaTime != nil {
 		OsakaTime = big.NewInt(0).SetUint64(*c.OsakaTime)
@@ -913,7 +920,7 @@ func (c *ChainConfig) String() string {
 	return fmt.Sprintf("{ChainID: %v, Engine: %v, Homestead: %v DAO: %v DAOSupport: %v EIP150: %v EIP155: %v EIP158: %v Byzantium: %v Constantinople: %v Petersburg: %v Istanbul: %v, Muir Glacier: %v, Ramanujan: %v, Niels: %v, "+
 		"MirrorSync: %v, Bruno: %v, Berlin: %v, YOLO v3: %v, CatalystBlock: %v, London: %v, ArrowGlacier: %v, MergeFork:%v, Euler: %v, Gibbs: %v, Nano: %v, Moran: %v, Planck: %v,Luban: %v, Plato: %v, Hertz: %v, Hertzfix: %v, "+
 		"ShanghaiTime: %v, KeplerTime: %v, FeynmanTime: %v, FeynmanFixTime: %v, CancunTime: %v, HaberTime: %v, HaberFixTime: %v, BohrTime: %v, PascalTime: %v, PragueTime: %v, LorentzTime: %v, MaxwellTime: %v, FermiTime: %v, "+
-		"MaculatusTime: %v, MelanochaitaTime: %v, OsakaTime: %v, MendelTime: %v}",
+		"MaculatusTime: %v, MelanochaitaTime: %v, OsakaTime: %v, MendelTime: %v, AtroxTime: %v}",
 		c.ChainID,
 		engine,
 		c.HomesteadBlock,
@@ -963,6 +970,7 @@ func (c *ChainConfig) String() string {
 		MelanochaitaTime,
 		OsakaTime,
 		MendelTime,
+		AtroxTime,
 	)
 }
 
@@ -1391,6 +1399,20 @@ func (c *ChainConfig) IsOnMelanochaita(currentBlockNumber *big.Int, lastBlockTim
 	return !c.IsMelanochaita(lastBlockNumber, lastBlockTime) && c.IsMelanochaita(currentBlockNumber, currentBlockTime)
 }
 
+// IsAtrox returns whether time is either equal to the Atrox fork time or greater.
+func (c *ChainConfig) IsAtrox(num *big.Int, time uint64) bool {
+	return c.IsLondon(num) && isTimestampForked(c.AtroxTime, time)
+}
+
+// IsOnAtrox returns whether currentBlockTime is either equal to the Atrox fork time or greater firstly.
+func (c *ChainConfig) IsOnAtrox(currentBlockNumber *big.Int, lastBlockTime uint64, currentBlockTime uint64) bool {
+	lastBlockNumber := new(big.Int)
+	if currentBlockNumber.Cmp(big.NewInt(1)) >= 0 {
+		lastBlockNumber.Sub(currentBlockNumber, big.NewInt(1))
+	}
+	return !c.IsAtrox(lastBlockNumber, lastBlockTime) && c.IsAtrox(currentBlockNumber, currentBlockTime)
+}
+
 // IsOsaka returns whether time is either equal to the Osaka fork time or greater.
 func (c *ChainConfig) IsOsaka(num *big.Int, time uint64) bool {
 	return c.IsLondon(num) && isTimestampForked(c.OsakaTime, time)
@@ -1505,10 +1527,11 @@ func (c *ChainConfig) CheckConfigForkOrder() error {
 		{name: "maxwellTime", timestamp: c.MaxwellTime},
 		//{name: "maculatusTime", timestamp: c.MaculatusTime, optional: true},
 		{name: "fermiTime", timestamp: c.FermiTime},
+		{name: "melanochaitaTime", timestamp: c.MelanochaitaTime, optional: true},
+		{name: "atroxTime", timestamp: c.AtroxTime, optional: true},
 		{name: "osakaTime", timestamp: c.OsakaTime},
 		{name: "mendelTime", timestamp: c.MendelTime},
 		{name: "verkleTime", timestamp: c.VerkleTime, optional: true},
-		// {name: "melanochaitaTime", timestamp: c.MelanochaitaTime, optional: true},
 	} {
 		if lastFork.name != "" {
 			switch {

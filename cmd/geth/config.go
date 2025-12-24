@@ -286,6 +286,10 @@ func makeFullNode(ctx *cli.Context) (*node.Node, ethapi.Backend) {
 		v := ctx.Uint64(utils.OverrideMelanochaita.Name)
 		cfg.Eth.OverrideMelanochaita = &v
 	}
+	if ctx.IsSet(utils.OverrideAtrox.Name) {
+		v := ctx.Uint64(utils.OverrideAtrox.Name)
+		cfg.Eth.OverrideAtrox = &v
+	}
 	if ctx.IsSet(utils.OverrideFullImmutabilityThreshold.Name) {
 		params.FullImmutabilityThreshold = ctx.Uint64(utils.OverrideFullImmutabilityThreshold.Name)
 		downloader.FullMaxForkAncestry = ctx.Uint64(utils.OverrideFullImmutabilityThreshold.Name)

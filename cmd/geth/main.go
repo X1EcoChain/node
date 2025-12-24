@@ -77,6 +77,7 @@ var (
 		utils.OverrideMaxwell,
 		utils.OverrideFermi,
 		utils.OverrideMelanochaita,
+		utils.OverrideAtrox,
 		utils.OverrideOsaka,
 		utils.OverrideMendel,
 		utils.OverrideVerkle,

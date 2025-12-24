@@ -275,6 +275,7 @@ type ChainOverrides struct {
 	OverrideMendel         *uint64
 	OverrideVerkle         *uint64
 	OverrideMelanochaita   *uint64
+	OverrideAtrox          *uint64
 }
 
 // apply applies the chain overrides on the supplied chain config.
@@ -314,6 +315,9 @@ func (o *ChainOverrides) apply(cfg *params.ChainConfig) error {
 	}
 	if o.OverrideMelanochaita != nil {
 		cfg.MelanochaitaTime = o.OverrideMelanochaita
+	}
+	if o.OverrideAtrox != nil {
+		cfg.AtroxTime = o.OverrideAtrox
 	}
 	return cfg.CheckConfigForkOrder()
 }

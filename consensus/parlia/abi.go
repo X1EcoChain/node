@@ -8247,11 +8247,6 @@ const miniValidatorABI = `
         "name": "createMiniValidator",
         "inputs": [
             {
-                "name": "amount",
-                "type": "uint256",
-                "internalType": "uint256"
-            },
-            {
                 "name": "operatorAddress",
                 "type": "address",
                 "internalType": "address"
@@ -8318,11 +8313,6 @@ const miniValidatorABI = `
         "type": "function",
         "name": "delegate",
         "inputs": [
-            {
-                "name": "amount",
-                "type": "uint256",
-                "internalType": "uint256"
-            },
             {
                 "name": "operatorAddress",
                 "type": "address",
@@ -8821,41 +8811,12 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
-        "name": "getMiniValidatorRewardRecord",
+        "name": "getMiniValidatorStaked",
         "inputs": [
             {
                 "name": "operatorAddress",
                 "type": "address",
                 "internalType": "address"
-            },
-            {
-                "name": "index",
-                "type": "uint256",
-                "internalType": "uint256"
-            }
-        ],
-        "outputs": [
-            {
-                "name": "",
-                "type": "uint256",
-                "internalType": "uint256"
-            }
-        ],
-        "stateMutability": "view"
-    },
-    {
-        "type": "function",
-        "name": "getMiniValidatorTotalPooledTokenRecord",
-        "inputs": [
-            {
-                "name": "operatorAddress",
-                "type": "address",
-                "internalType": "address"
-            },
-            {
-                "name": "index",
-                "type": "uint256",
-                "internalType": "uint256"
             }
         ],
         "outputs": [
@@ -9145,7 +9106,7 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
-        "name": "minDelegationTokenChange",
+        "name": "minDelegationX1Change",
         "inputs": [],
         "outputs": [
             {
@@ -9158,7 +9119,7 @@ const miniValidatorABI = `
     },
     {
         "type": "function",
-        "name": "minSelfDelegationToken",
+        "name": "minSelfDelegationX1",
         "inputs": [],
         "outputs": [
             {
@@ -9313,6 +9274,13 @@ const miniValidatorABI = `
             }
         ],
         "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "reinitialize",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
     },
     {
         "type": "function",
@@ -9605,7 +9573,7 @@ const miniValidatorABI = `
                 "internalType": "address"
             },
             {
-                "name": "tokenAmount",
+                "name": "x1Amount",
                 "type": "uint256",
                 "indexed": false,
                 "internalType": "uint256"
@@ -9674,7 +9642,7 @@ const miniValidatorABI = `
                 "internalType": "uint256"
             },
             {
-                "name": "tokenAmount",
+                "name": "x1Amount",
                 "type": "uint256",
                 "indexed": false,
                 "internalType": "uint256"
@@ -9901,7 +9869,7 @@ const miniValidatorABI = `
                 "internalType": "uint256"
             },
             {
-                "name": "tokenAmount",
+                "name": "x1Amount",
                 "type": "uint256",
                 "indexed": false,
                 "internalType": "uint256"
@@ -10027,7 +9995,7 @@ const miniValidatorABI = `
                 "internalType": "uint256"
             },
             {
-                "name": "tokenAmount",
+                "name": "x1Amount",
                 "type": "uint256",
                 "indexed": false,
                 "internalType": "uint256"
@@ -10193,11 +10161,6 @@ const miniValidatorABI = `
     {
         "type": "error",
         "name": "NoMoreFelonyAllowed",
-        "inputs": []
-    },
-    {
-        "type": "error",
-        "name": "NotEnoughAllowance",
         "inputs": []
     },
     {

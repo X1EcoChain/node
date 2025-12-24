@@ -321,6 +321,11 @@ var (
 		Usage:    "Manually specify the Melanochaita fork timestamp, overriding the bundled setting",
 		Category: flags.EthCategory,
 	}
+	OverrideAtrox = &cli.Uint64Flag{
+		Name:     "override.atrox",
+		Usage:    "Manually specify the Atrox fork timestamp, overriding the bundled setting",
+		Category: flags.EthCategory,
+	}
 	OverrideOsaka = &cli.Uint64Flag{
 		Name:     "override.osaka",
 		Usage:    "Manually specify the Osaka fork timestamp, overriding the bundled setting",

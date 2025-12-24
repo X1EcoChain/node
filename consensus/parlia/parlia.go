@@ -1551,6 +1551,13 @@ func (p *Parlia) Finalize(chain consensus.ChainHeaderReader, header *types.Heade
 		}
 	}
 
+	if p.chainConfig.IsOnAtrox(header.Number, parent.Time, header.Time) {
+		err := p.reinitializeAtroxContract(state, header, cx, txs, receipts, systemTxs, usedGas, false, tracer)
+		if err != nil {
+			log.Error("reinitialize atrox contract failed", "error", err)
+		}
+	}
+
 	// No block rewards in PoA, so the state remains as is and uncles are dropped
 	if header.Number.Cmp(common.Big1) == 0 {
 		err := p.initContract(state, header, cx, txs, receipts, systemTxs, usedGas, false, tracer)
@@ -1675,6 +1682,13 @@ func (p *Parlia) FinalizeAndAssemble(chain consensus.ChainHeaderReader, header *
 		err := p.initializeFeynmanContract(state, header, cx, &body.Transactions, &receipts, nil, &header.GasUsed, true, tracer)
 		if err != nil {
 			log.Error("init feynman contract failed", "error", err)
+		}
+	}
+
+	if p.chainConfig.IsOnAtrox(header.Number, parent.Time, header.Time) {
+		err := p.reinitializeAtroxContract(state, header, cx, &body.Transactions, &receipts, nil, &header.GasUsed, true, tracer)
+		if err != nil {
+			log.Error("reinitialize atrox contract failed", "error", err)
 		}
 	}
 

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/systemcontracts/atrox"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/bohr"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/bruno"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/euler"
@@ -103,6 +104,8 @@ var (
 	fermiUpgrade = make(map[string]*Upgrade)
 
 	melanochaitaUpgrade = make(map[string]*Upgrade)
+
+	atroxUpgrade = make(map[string]*Upgrade)
 )
 
 func init() {
@@ -1097,13 +1100,44 @@ func init() {
 		},
 	}
 
-	melanochaitaUpgrade[devNet] = &Upgrade{
-		UpgradeName: "melanochaita",
+	atroxUpgrade[maculatusNet] = &Upgrade{
+		UpgradeName: "atrox",
 		Configs: []*UpgradeConfig{
 			{
 				ContractAddr: common.HexToAddress(MiniValidatorContract),
-				CommitUrl:    "3b0f7cfb3ce10c61324a1f45d5cc56b0beea4778",
-				Code:         melanochaita.MaculatusMiniValidatorsContract,
+				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
+				Code:         atrox.MaculatusMiniValidatorsContract,
+			},
+			{
+				ContractAddr: common.HexToAddress(StakeCreditMiniContract),
+				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
+				Code:         atrox.MaculatusStakeCreditMiniContract,
+			},
+			{
+				ContractAddr: common.HexToAddress(StakeTokenContract),
+				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
+				Code:         "00",
+			},
+		},
+	}
+
+	atroxUpgrade[devNet] = &Upgrade{
+		UpgradeName: "atrox",
+		Configs: []*UpgradeConfig{
+			{
+				ContractAddr: common.HexToAddress(MiniValidatorContract),
+				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
+				Code:         atrox.MaculatusMiniValidatorsContract,
+			},
+			{
+				ContractAddr: common.HexToAddress(StakeCreditMiniContract),
+				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
+				Code:         atrox.MaculatusStakeCreditMiniContract,
+			},
+			{
+				ContractAddr: common.HexToAddress(StakeTokenContract),
+				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
+				Code:         "00",
 			},
 		},
 	}
@@ -1234,6 +1268,10 @@ func upgradeBuildInSystemContract(config *params.ChainConfig, blockNumber *big.I
 
 	if config.IsOnMelanochaita(blockNumber, lastBlockTime, blockTime) {
 		applySystemContractUpgrade(melanochaitaUpgrade[network], blockNumber, statedb, logger)
+	}
+
+	if config.IsOnAtrox(blockNumber, lastBlockTime, blockTime) {
+		applySystemContractUpgrade(atroxUpgrade[network], blockNumber, statedb, logger)
 	}
 
 	/*

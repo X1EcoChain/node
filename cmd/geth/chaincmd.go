@@ -75,6 +75,7 @@ var (
 			utils.OverrideMendel,
 			utils.OverrideVerkle,
 			utils.OverrideMelanochaita,
+			utils.OverrideAtrox,
 			// utils.MultiDataBaseFlag,
 		}, utils.DatabaseFlags),
 		Description: `
@@ -362,6 +363,10 @@ func initGenesis(ctx *cli.Context) error {
 	if ctx.IsSet(utils.OverrideMelanochaita.Name) {
 		v := ctx.Uint64(utils.OverrideMelanochaita.Name)
 		overrides.OverrideMelanochaita = &v
+	}
+	if ctx.IsSet(utils.OverrideAtrox.Name) {
+		v := ctx.Uint64(utils.OverrideAtrox.Name)
+		overrides.OverrideAtrox = &v
 	}
 
 	chaindb := utils.MakeChainDatabase(ctx, stack, false)
