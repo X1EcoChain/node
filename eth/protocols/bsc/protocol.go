@@ -31,7 +31,7 @@ var protocolLengths = map[uint]uint64{X1Eco1: 2, X1Eco2: 4, X1Eco3: 4}
 const maxMessageSize = 10 * 1024 * 1024
 
 const (
-	BscCapMsg           = 0x00 // bsc capability msg used upon handshake
+	X1EcoCapMsg         = 0x00 // x1eco capability msg used upon handshake
 	VotesMsg            = 0x01
 	GetBlocksByRangeMsg = 0x02 // it can request (StartBlockHeight-Count, StartBlockHeight] range blocks from remote peer
 	BlocksByRangeMsg    = 0x03 // the replied blocks from remote peer
@@ -40,11 +40,9 @@ const (
 var defaultExtra = []byte{0x00}
 
 var (
-	errNoBscCapMsg             = errors.New("no x1eco capability message")
-	errMsgTooLarge             = errors.New("message too long")
-	errDecode                  = errors.New("invalid message")
-	errInvalidMsgCode          = errors.New("invalid message code")
-	errProtocolVersionMismatch = errors.New("protocol version mismatch")
+	errMsgTooLarge    = errors.New("message too long")
+	errDecode         = errors.New("invalid message")
+	errInvalidMsgCode = errors.New("invalid message code")
 )
 
 // Packet represents a p2p message in the `bsc` protocol.
@@ -64,8 +62,8 @@ type VotesPacket struct {
 	Votes []*types.VoteEnvelope
 }
 
-func (*BscCapPacket) Name() string { return "BscCap" }
-func (*BscCapPacket) Kind() byte   { return BscCapMsg }
+func (*BscCapPacket) Name() string { return "X1EcoCap" }
+func (*BscCapPacket) Kind() byte   { return X1EcoCapMsg }
 
 func (*VotesPacket) Name() string { return "Votes" }
 func (*VotesPacket) Kind() byte   { return VotesMsg }

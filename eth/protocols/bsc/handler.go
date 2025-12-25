@@ -85,13 +85,27 @@ type Decoder interface {
 }
 
 var x1eco1 = map[uint64]msgHandler{
-	VotesMsg: handleVotes,
+	X1EcoCapMsg: handleX1EcoCap, // ignore capability message for backward compatibility
+	VotesMsg:    handleVotes,
 }
 
 var x1eco2 = map[uint64]msgHandler{
+	X1EcoCapMsg:         handleX1EcoCap, // ignore capability message for backward compatibility
 	VotesMsg:            handleVotes,
 	GetBlocksByRangeMsg: handleGetBlocksByRange,
 	BlocksByRangeMsg:    handleBlocksByRange,
+}
+
+// handleX1EcoCap ignores the capability message for backward compatibility.
+// Old nodes send X1EcoCapMsg as part of their handshake, we just ignore it
+// since P2P layer already negotiated the protocol version.
+func handleX1EcoCap(backend Backend, msg Decoder, peer *Peer) error {
+	// Decode the message to consume it, but ignore the content
+	var cap BscCapPacket
+	if err := msg.Decode(&cap); err != nil {
+		return nil // ignore decode errors for backward compatibility
+	}
+	return nil
 }
 
 // handleMessage is invoked whenever an inbound message is received from a
