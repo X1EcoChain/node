@@ -381,7 +381,7 @@ var (
 		MaxwellTime:         newUint64(1761073200), // 2025-10-21 7:00:00 PM UTC
 		MelanochaitaTime:    newUint64(1765980000), // 2025-12-17 2:00:00 PM UTC
 		FermiTime:           newUint64(1765980000), // 2025-12-17 2:00:00 PM UTC
-		AtroxTime:           newUint64(1768723200), // 2026-01-18 8:00:00 AM UTC
+		AtroxTime:           newUint64(1769360400), // 2026-01-25 5:00:00 PM UTC
 		Parlia:              &ParliaConfig{},
 		BlobScheduleConfig: &BlobScheduleConfig{
 			Cancun: DefaultCancunBlobConfig,
