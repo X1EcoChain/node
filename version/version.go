@@ -19,6 +19,6 @@ package version
 const (
 	Major = 1         // Major version component of the current release
 	Minor = 11        // Minor version component of the current release
-	Patch = 1         // Patch version component of the current release
+	Patch = 2         // Patch version component of the current release
 	Meta  = "(1.6.6)" // Version metadata to append to the version string
 )
