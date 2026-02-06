@@ -179,9 +179,9 @@ var (
 		Usage:    "X1Eco mainnet",
 		Category: flags.EthCategory,
 	}
-	ChapelFlag = &cli.BoolFlag{
+	MaculatusFlag = &cli.BoolFlag{
 		Name:     "testnet",
-		Usage:    "Testnet network: pre-configured Proof-of-Stake-Authority X1Eco test network",
+		Usage:    "Testnet network: pre-configured Proof-of-Stake-Authority X1Eco Maculatus test network",
 		Category: flags.EthCategory,
 	}
 	EnableBALFlag = &cli.BoolFlag{
@@ -1375,7 +1375,7 @@ Please note that --` + MetricsHTTPFlag.Name + ` must be set to start the server.
 var (
 	// TestnetFlags is the flag group of all built-in supported testnets.
 	TestnetFlags = []cli.Flag{
-		ChapelFlag,
+		MaculatusFlag,
 	}
 	// NetworkFlags is the flag group of all built-in supported networks.
 	NetworkFlags = append([]cli.Flag{BSCMainnetFlag}, TestnetFlags...)
@@ -2303,12 +2303,12 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
 		}
 		cfg.Genesis = core.DefaultBSCGenesisBlock()
 		SetDNSDiscoveryDefaults(cfg, params.BSCGenesisHash)
-	case ctx.Bool(ChapelFlag.Name) || cfg.NetworkId == 97:
+	case ctx.Bool(MaculatusFlag.Name) || cfg.NetworkId == 10778:
 		if !ctx.IsSet(NetworkIdFlag.Name) {
-			cfg.NetworkId = 97
+			cfg.NetworkId = 10778
 		}
-		cfg.Genesis = core.DefaultChapelGenesisBlock()
-		SetDNSDiscoveryDefaults(cfg, params.ChapelGenesisHash)
+		cfg.Genesis = core.DefaultMaculatusGenesisBlock()
+		SetDNSDiscoveryDefaults(cfg, params.MaculatusGenesisHash)
 	case ctx.Bool(DeveloperFlag.Name):
 		cfg.NetworkId = 1337
 		cfg.SyncMode = ethconfig.FullSync
@@ -2825,8 +2825,8 @@ func MakeGenesis(ctx *cli.Context) *core.Genesis {
 	switch {
 	case ctx.Bool(BSCMainnetFlag.Name):
 		genesis = core.DefaultBSCGenesisBlock()
-	case ctx.Bool(ChapelFlag.Name):
-		genesis = core.DefaultChapelGenesisBlock()
+	case ctx.Bool(MaculatusFlag.Name):
+		genesis = core.DefaultMaculatusGenesisBlock()
 	case ctx.Bool(DeveloperFlag.Name):
 		Fatalf("Developer chains are ephemeral")
 	}

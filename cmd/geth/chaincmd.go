@@ -930,8 +930,8 @@ func importHistory(ctx *cli.Context) error {
 		switch {
 		case ctx.Bool(utils.BSCMainnetFlag.Name):
 			network = "mainnet"
-		case ctx.Bool(utils.ChapelFlag.Name):
-			network = "chapel"
+		case ctx.Bool(utils.MaculatusFlag.Name):
+			network = "maculatus"
 		}
 	} else {
 		// No network flag set, try to determine network based on files

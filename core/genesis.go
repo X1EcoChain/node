@@ -698,6 +698,22 @@ func DefaultChapelGenesisBlock() *Genesis {
 	}
 }
 
+// DefaultMaculatusGenesisBlock returns the Maculatus testnet genesis block.
+func DefaultMaculatusGenesisBlock() *Genesis {
+	alloc := decodePrealloc(maculatusAllocData)
+	return &Genesis{
+		Config:     params.MaculatusChainConfig,
+		Nonce:      0,
+		ExtraData:  hexutil.MustDecode("0x000000000000000000000000000000000000000000000000000000000000000049ec31c8c27861df9aa7a24c1362b6f2799cb8a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"),
+		GasLimit:   0x2625a00,
+		Difficulty: big.NewInt(1),
+		Mixhash:    common.Hash(hexutil.MustDecode("0x0000000000000000000000000000000000000000000000000000000000000000")),
+		Coinbase:   common.HexToAddress("0xffffFFFfFFffffffffffffffFfFFFfffFFFfFFfE"),
+		Timestamp:  0x68a737ef,
+		Alloc:      alloc,
+	}
+}
+
 // DeveloperGenesisBlock returns the 'geth --dev' genesis block.
 func DeveloperGenesisBlock(gasLimit uint64, faucet *common.Address) *Genesis {
 	// Override the default period to the user requested one
