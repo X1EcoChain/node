@@ -250,19 +250,25 @@ func DefaultDeployer(opts *TransactOpts, backend ContractBackend) DeployFn {
 // from the same address — whether they are independent contracts
 // or part of a dependency chain that must be deployed in order.
 func DeployerWithNonceAssignment(opts *TransactOpts, backend ContractBackend) DeployFn {
-	var pendingNonce int64
+	var pendingNonce uint64
 	if opts.Nonce != nil {
-		pendingNonce = opts.Nonce.Int64()
+		if opts.Nonce.IsUint64() {
+			pendingNonce = opts.Nonce.Uint64()
+		} else {
+			return func(input []byte, deployer []byte) (common.Address, *types.Transaction, error) {
+				return common.Address{}, nil, errors.New("nonce has max value")
+			}
+		}
 	}
 	return func(input []byte, deployer []byte) (common.Address, *types.Transaction, error) {
 		if pendingNonce != 0 {
-			opts.Nonce = big.NewInt(pendingNonce)
+			opts.Nonce = new(big.Int).SetUint64(pendingNonce)
 		}
 		addr, tx, err := DeployContract(opts, deployer, backend, input)
 		if err != nil {
 			return common.Address{}, nil, err
 		}
-		pendingNonce = int64(tx.Nonce() + 1)
+		pendingNonce = tx.Nonce() + 1
 		return addr, tx, nil
 	}
 }

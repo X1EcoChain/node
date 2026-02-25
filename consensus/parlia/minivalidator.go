@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"math/big"
 	"slices"
@@ -22,6 +23,10 @@ import (
 	"github.com/ethereum/go-ethereum/internal/ethapi/override"
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/ethereum/go-ethereum/rpc"
+)
+
+const (
+	maxHistoricalScanBatchSize = 256 // maximum batch size for evm call during skipped blocks scan
 )
 
 func (p *Parlia) getMiniValidatorElectionInfo(blockNr rpc.BlockNumberOrHash) ([]ValidatorItem, error) {
@@ -352,6 +357,10 @@ func (p *Parlia) CommitValidation(block *types.Header) (*common.Hash, error) {
 }
 
 func (p *Parlia) LookupSkippedBlocks(blockFrom rpc.BlockNumber, blockTo rpc.BlockNumber, batchSize int64) ([]rpc.BlockNumber, error) {
+	if batchSize <= 0 || batchSize > maxHistoricalScanBatchSize {
+		return nil, errors.New("batchSize is out of bounds")
+	}
+
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -479,6 +488,10 @@ func (p *Parlia) getBackupValidatorsList(blockNr *rpc.BlockNumberOrHash, extraVa
 	var voteAddrs [][]byte
 	if err := p.miniValidatorABI.UnpackIntoInterface(&[]interface{}{&backupValidators, &voteAddrs}, method, result); err != nil {
 		return nil, nil, err
+	}
+
+	if len(backupValidators) != len(voteAddrs) {
+		return nil, nil, fmt.Errorf("getBackupValidatorsList invariant violated: backupValidators and voteAddrs length mismatch: %d != %d", len(backupValidators), len(voteAddrs))
 	}
 
 	voteAddrMap := make(map[common.Address]*types.BLSPublicKey, len(backupValidators))

@@ -3,6 +3,7 @@ package minivalidator
 import (
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"sort"
 	"sync"
@@ -287,6 +288,12 @@ func (w *worker) checkSkippedBlocks(currentBlock uint64) {
 	}
 
 	toBlock := currentBlock
+
+	if fromBlock > math.MaxInt64 || toBlock > math.MaxInt64 {
+		log.Error("checkSkippedBlocks block number bounds are too big", "from", fromBlock, "to", toBlock)
+		return
+	}
+
 	log.Debug("Checking skipped blocks", "from", fromBlock, "to", toBlock)
 	skippedBlocks, err := parlia.LookupSkippedBlocks(
 		rpc.BlockNumber(fromBlock),
@@ -329,7 +336,12 @@ func (w *worker) longScanLoop() {
 	log.Info("Starting long scan loop for skipped blocks")
 
 	// Initialize scan range if not set
-	currentBlock := w.chain.CurrentBlock().Number.Int64()
+	currentBlockNumber := w.chain.CurrentBlock().Number
+	if !currentBlockNumber.IsInt64() {
+		log.Error("Current block number is not an int64")
+		return
+	}
+	currentBlock := currentBlockNumber.Int64()
 	log.Debug("Long scan current block", "blockNumber", currentBlock)
 	// Decrement current block, because it could not have been validated yet
 	if currentBlock == 0 {
@@ -338,6 +350,10 @@ func (w *worker) longScanLoop() {
 	}
 	currentBlock -= 1
 	// maximum supported scan depth is 256 due to solidity blockhash limitations
+	if w.config.SkippedBlocksScanDepth > math.MaxInt64 {
+		log.Error("Skipped blocks scan depth is too big")
+		return
+	}
 	scanDepth := int64(w.config.SkippedBlocksScanDepth)
 	if scanDepth > maxHistoricalScanDepth {
 		log.Warn("Maximum supported scan depth is 256, switching to it", "requested", scanDepth)
@@ -352,6 +368,7 @@ func (w *worker) longScanLoop() {
 	log.Debug("Long scan stop scan at", "stopScanAt", stopScanAt)
 
 	// Check if the block number was not pruned
+	// NOTE: stopScanAt will always be positive here
 	stopScanBlockHash := w.chain.GetCanonicalHash(uint64(stopScanAt))
 	if stopScanBlockHash == (common.Hash{}) || w.chain.GetBlock(stopScanBlockHash, uint64(currentBlock)) == nil {
 		// Fetch the earliest available block in the database
@@ -360,10 +377,15 @@ func (w *worker) longScanLoop() {
 			log.Error("Failed to get ancient tail", "err", err)
 		}
 		log.Warn("Long scan earliest block number is not available, changing the scan depth", "stopScanAt", stopScanAt, "earliestAvailableBlock", tail)
+		if tail > math.MaxInt64 {
+			log.Error("Ancient tail is too big")
+			return
+		}
 		stopScanAt = int64(tail)
 	}
 
 	// Update last checked block
+	// NOTE: currentBlock will always be positive here
 	w.lastCheckedBlock = uint64(currentBlock)
 
 	ticker := time.NewTicker(5 * time.Second) // Scan every 5 seconds
@@ -393,6 +415,11 @@ func (w *worker) longScanLoop() {
 
 			toBlock := currentBlock
 			log.Debug("Scanning for skipped blocks", "from", fromBlock, "to", toBlock)
+
+			if fromBlock > math.MaxInt64 || toBlock > math.MaxInt64 {
+				log.Error("fromBlock or toBlock is too big")
+				return
+			}
 
 			// Lookup skipped blocks in this range
 			skippedBlocks, err := parlia.LookupSkippedBlocks(
