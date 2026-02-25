@@ -1,4 +1,10 @@
 # Changelog
+## v1.11.3
+Fix audit issues
+
+## v1.11.2
+Run maculatus network on testnet flag
+
 ## v1.11.1
 fix MiniValidators contract bytecode for atrox upgrade
 
