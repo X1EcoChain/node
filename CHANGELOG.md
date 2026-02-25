@@ -20,6 +20,10 @@ minivalidator will not activate emergency mode if no peers are connected
 config: add maxwell upgrade for Maculatus network
 
 # Upstream Changelog
+## v1.6.7
+### BUGFIX
+crypto/secp256k1: fix coordinate check
+crypto/ecies: fix ECIES invalid-curve handling
 
 ## v1.6.6
 ### BUGFIX
