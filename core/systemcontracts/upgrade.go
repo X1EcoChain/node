@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/core/systemcontracts/atrox"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/bohr"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/bruno"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/euler"
@@ -20,9 +19,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/systemcontracts/kepler"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/lorentz"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/luban"
-	"github.com/ethereum/go-ethereum/core/systemcontracts/maculatus"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/maxwell"
-	"github.com/ethereum/go-ethereum/core/systemcontracts/melanochaita"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/mirror"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/moran"
 	"github.com/ethereum/go-ethereum/core/systemcontracts/niels"
@@ -1045,17 +1042,6 @@ func init() {
 		},
 	}
 
-	maculatusUpgrade[maculatusNet] = &Upgrade{
-		UpgradeName: "maculatus",
-		Configs: []*UpgradeConfig{
-			{
-				ContractAddr: common.HexToAddress(StakeTokenContract),
-				CommitUrl:    "402371b635b50f1332f3746b21bef9d131f872ec",
-				Code:         maculatus.MaculatusStakeTokenContract,
-			},
-		},
-	}
-
 	fermiUpgrade[mainNet] = &Upgrade{
 		UpgradeName: "fermi",
 		Configs: []*UpgradeConfig{
@@ -1085,59 +1071,6 @@ func init() {
 				ContractAddr: common.HexToAddress(StakeHubContract),
 				CommitUrl:    "https://github.com/bnb-chain/bsc-genesis-contract/commit/34618f607f8356cf147dde6a69fae150bd53d5bf",
 				Code:         fermi.RialtoStakeHubContract,
-			},
-		},
-	}
-
-	melanochaitaUpgrade[maculatusNet] = &Upgrade{
-		UpgradeName: "melanochaita",
-		Configs: []*UpgradeConfig{
-			{
-				ContractAddr: common.HexToAddress(MiniValidatorContract),
-				CommitUrl:    "3b0f7cfb3ce10c61324a1f45d5cc56b0beea4778",
-				Code:         melanochaita.MaculatusMiniValidatorsContract,
-			},
-		},
-	}
-
-	atroxUpgrade[maculatusNet] = &Upgrade{
-		UpgradeName: "atrox",
-		Configs: []*UpgradeConfig{
-			{
-				ContractAddr: common.HexToAddress(MiniValidatorContract),
-				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
-				Code:         atrox.MaculatusMiniValidatorsContract,
-			},
-			{
-				ContractAddr: common.HexToAddress(StakeCreditMiniContract),
-				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
-				Code:         atrox.MaculatusStakeCreditMiniContract,
-			},
-			{
-				ContractAddr: common.HexToAddress(StakeTokenContract),
-				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
-				Code:         "00",
-			},
-		},
-	}
-
-	atroxUpgrade[devNet] = &Upgrade{
-		UpgradeName: "atrox",
-		Configs: []*UpgradeConfig{
-			{
-				ContractAddr: common.HexToAddress(MiniValidatorContract),
-				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
-				Code:         atrox.MaculatusMiniValidatorsContract,
-			},
-			{
-				ContractAddr: common.HexToAddress(StakeCreditMiniContract),
-				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
-				Code:         atrox.MaculatusStakeCreditMiniContract,
-			},
-			{
-				ContractAddr: common.HexToAddress(StakeTokenContract),
-				CommitUrl:    "238b25f87909c61d18924999c25285a55fce680c",
-				Code:         "00",
 			},
 		},
 	}

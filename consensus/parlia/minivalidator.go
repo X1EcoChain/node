@@ -29,112 +29,13 @@ const (
 	maxHistoricalScanBatchSize = 256 // maximum batch size for evm call during skipped blocks scan
 )
 
-func (p *Parlia) getMiniValidatorElectionInfo(blockNr rpc.BlockNumberOrHash) ([]ValidatorItem, error) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	method := "getMiniValidatorElectionInfo"
-	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
-	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
-
-	data, err := p.miniValidatorABI.Pack(method, big.NewInt(0), big.NewInt(0))
-	if err != nil {
-		log.Error("Unable to pack tx for getMiniValidatorElectionInfo", "error", err)
-		return nil, err
-	}
-	msgData := (hexutil.Bytes)(data)
-
-	result, err := p.ethAPI.Call(ctx, ethapi.TransactionArgs{
-		Gas:  &gas,
-		To:   &toAddress,
-		Data: &msgData,
-	}, &blockNr, nil, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	var validators []common.Address
-	var votingPowers []*big.Int
-	var voteAddrs [][]byte
-	var totalLength *big.Int
-	if err := p.miniValidatorABI.UnpackIntoInterface(&[]interface{}{&validators, &votingPowers, &voteAddrs, &totalLength}, method, result); err != nil {
-		return nil, err
-	}
-	if totalLength.Int64() != int64(len(validators)) || totalLength.Int64() != int64(len(votingPowers)) || totalLength.Int64() != int64(len(voteAddrs)) {
-		return nil, errors.New("validator length not match")
-	}
-
-	validatorItems := make([]ValidatorItem, len(validators))
-	for i := 0; i < len(validators); i++ {
-		validatorItems[i] = ValidatorItem{
-			address:     validators[i],
-			votingPower: votingPowers[i],
-			voteAddress: voteAddrs[i],
-		}
-	}
-
-	return validatorItems, nil
-}
-
-func (p *Parlia) getMaxElectedMiniValidators(blockNr rpc.BlockNumberOrHash) (maxElectedMiniValidators *big.Int, err error) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	method := "maxElectedMiniValidators"
-	toAddress := common.HexToAddress(systemcontracts.MiniValidatorContract)
-	gas := (hexutil.Uint64)(uint64(math.MaxUint64 / 2))
-
-	data, err := p.miniValidatorABI.Pack(method)
-	if err != nil {
-		log.Error("Unable to pack tx for maxElectedMiniValidators", "error", err)
-		return nil, err
-	}
-	msgData := (hexutil.Bytes)(data)
-
-	result, err := p.ethAPI.Call(ctx, ethapi.TransactionArgs{
-		Gas:  &gas,
-		To:   &toAddress,
-		Data: &msgData,
-	}, &blockNr, nil, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := p.miniValidatorABI.UnpackIntoInterface(&maxElectedMiniValidators, method, result); err != nil {
-		return nil, err
-	}
-
-	return maxElectedMiniValidators, nil
-}
-
 func (p *Parlia) updateMiniValidatorSet(state vm.StateDB, header *types.Header, chain core.ChainContext,
 	txs *[]*types.Transaction, receipts *[]*types.Receipt, receivedTxs *[]*types.Transaction, usedGas *uint64, mining bool, tracer *tracing.Hooks,
 ) error {
-	// 1. get all mini validators and its voting power
-	blockNr := rpc.BlockNumberOrHashWithHash(header.ParentHash, false)
-	validatorItems, err := p.getMiniValidatorElectionInfo(blockNr)
-	if err != nil {
-		return err
-	}
-	maxElectedMiniValidators, err := p.getMaxElectedMiniValidators(blockNr)
-	if err != nil {
-		return err
-	}
-
-	log.Debug("updateMiniValidatorSet", "validatorItems", validatorItems, "maxElectedMiniValidators", maxElectedMiniValidators)
-	abi := p.miniValidatorABI
-	var packArgs []interface{}
-	if !p.chainConfig.IsMelanochaita(header.Number, header.Time) {
-		// 2. sort by voting power if before melanochaita
-		abi = p.miniValidatorABIBeforeMelanochaita
-		eValidators, eVotingPowers, eVoteAddrs := getTopValidatorsByVotingPower(validatorItems, maxElectedMiniValidators)
-		log.Debug("updateMiniValidatorSet", "eValidators", eValidators, "eVotingPowers", eVotingPowers, "eVoteAddrs", eVoteAddrs)
-		packArgs = []interface{}{eValidators}
-	}
-
-	// 3. update validator set to system contract
+	log.Debug("updateMiniValidatorSet", "block number", header.Number)
+	// update validator set call to system contract
 	method := "updateMiniValidatorSet"
-	data, err := abi.Pack(method, packArgs...)
+	data, err := p.miniValidatorABI.Pack(method)
 	if err != nil {
 		log.Error("Unable to pack tx for updateMiniValidatorSet", "error", err)
 		return err
