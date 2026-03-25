@@ -1,4 +1,8 @@
 # Changelog
+
+## v1.12.0
+Disable Maculatus specific hardforks for a chain restart
+
 ## v1.11.3
 Fix audit issues
 
