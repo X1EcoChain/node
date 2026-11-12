@@ -1,70 +1,70 @@
 ## Docker Image
 
-Included in this repo is a Dockerfile that you can launch BSC node for trying it out. Docker images are available on `ghcr.io/bnb-chain/bsc`.
+This repo includes a Dockerfile you can use to try out an X1 EcoChain node.
 
-You can build the docker image with the following commands:
+You can build the docker image with the following command:
 ```bash
 make docker
 ```
 
-If your build machine has an ARM-based chip, like Apple silicon (M1), the image is built for `linux/arm64` by default. To build for `x86_64`, apply the --platform arg:
+If your build machine has an ARM-based chip, like Apple silicon (M1), the image is built for `linux/arm64` by default. To build for `x86_64`, add the `--platform` arg:
 
 ```bash
-docker build --platform linux/amd64 -t bnb-chain/bsc -f Dockerfile .
+docker build --platform linux/amd64 -t x1ecochain/node -f Dockerfile .
 ```
 
-Before start the docker, get a copy of the config.toml & genesis.json from the release: https://github.com/bnb-chain/bsc/releases, and make necessary modification. `config.toml` & `genesis.json` should be mounted into `/bsc/config` inside the container. Assume `config.toml` & `genesis.json` are under `./config` in your current working directory, you can start your docker container with the following command:
+Before you start the container, get a copy of `config.toml` & `genesis.json` from the release: https://github.com/X1EcoChain/node/releases, and make any changes you need. `config.toml` & `genesis.json` must be mounted into `/x1eco/config` inside the container. If `config.toml` & `genesis.json` are in `./config` in your current working directory, you can start the container with this command:
 ```bash
-docker run -v $(pwd)/config:/bsc/config --rm --name bsc -it bnb-chain/bsc 
+docker run -v $(pwd)/config:/x1eco/config --rm --name x1eco -it x1ecochain/node
 ```
 
-You can also use `ETHEREUM OPTIONS` to overwrite settings in the configuration file
+You can also pass `geth` options to override settings in the configuration file:
 ```bash
-docker run -v $(pwd)/config:/bsc/config --rm --name bsc -it bnb-chain/bsc --http.addr 0.0.0.0 --http.port 8545 --http.vhosts '*' --verbosity 3
+docker run -v $(pwd)/config:/x1eco/config --rm --name x1eco -it x1ecochain/node --http.addr 0.0.0.0 --http.port 8545 --http.vhosts '*' --verbosity 3
 ```
 
-If you need to open another shell, just do:
+If you need to open another shell, run:
 ```bash
-docker exec -it bnb-chain/bsc /bin/bash
+docker exec -it x1eco /bin/bash
 ```
 
-We also provide a `docker-compose` file for local testing
+There is also a `docker-compose` file for local testing.
 
-To use the container in kubernetes, you can use a configmap or secret to mount the `config.toml` & `genesis.json` into the container
+To use the container in Kubernetes, mount `config.toml` & `genesis.json` into the container with a configmap or secret:
 ```bash
 containers:
-  - name: bsc
-    image: bnb-chain/bsc
+  - name: x1eco
+    image: ghcr.io/x1ecochain/node
 
     ports:
       - name: p2p
-        containerPort: 30311  
+        containerPort: 30311
       - name: rpc
         containerPort: 8545
       - name: ws
-        containerPort: 8546     
+        containerPort: 8546
 
     volumeMounts:
-      - name: bsc-config
-        mountPath: /bsc/config
+      - name: x1eco-config
+        mountPath: /x1eco/config
 
   volumes:
-    - name: bsc-config
+    - name: x1eco-config
       configMap:
-        name: cm-bsc-config
+        name: cm-x1eco-config
 ```
 
-Your configmap `bsc-config` should look like this:
+Your configmap `cm-x1eco-config` should look like this:
 ```
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: cm-bsc-config
+  name: cm-x1eco-config
 data:
   config.toml: |
     ...
 
   genesis.json: |
-    ...  
+    ...
 
 ```

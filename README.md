@@ -1,64 +1,93 @@
-## BNB Smart Chain
+## X1 EcoChain
 
-The goal of BNB Smart Chain is to bring programmability and interoperability to BNB Beacon Chain. In order to embrace the existing popular community and advanced technology, it will bring huge benefits by staying compatible with all the existing smart contracts on Ethereum and Ethereum tooling. And to achieve that, the easiest solution is to develop based on go-ethereum fork, as we respect the great work of Ethereum very much.
+X1 EcoChain is an energy-efficient, EVM-compatible Layer-1 blockchain that runs
+on a global network of low-power physical nodes (**X1Nodes**). Each X1Node draws
+only about **3 Wh**, and anyone can join the network by running one at home. The
+network does not depend on centralized data centers.
 
-BNB Smart Chain starts its development based on go-ethereum fork. So you may see many toolings, binaries and also docs are based on Ethereum ones, such as the name "geth".
+Because X1 EcoChain is fully compatible with the Ethereum Virtual Machine (EVM),
+you can deploy existing Ethereum smart contracts and dApps without rewriting
+them. Transactions cost less, and the network can process more operations.
 
-[![API Reference](
-https://pkg.go.dev/badge/github.com/ethereum/go-ethereum
-)](https://pkg.go.dev/github.com/ethereum/go-ethereum?tab=doc)
-[![Build Test](https://github.com/bnb-chain/bsc/actions/workflows/build-test.yml/badge.svg)](https://github.com/bnb-chain/bsc/actions)
-[![Discord](https://img.shields.io/badge/discord-join%20chat-blue.svg)](https://discord.gg/z2VpC455eU)
+This repository holds the X1 EcoChain node client. It is built on
+[go-ethereum](https://github.com/ethereum/go-ethereum), so much of its tooling,
+many of its binaries and most of its docs follow Ethereum conventions, such as
+the binary name `geth`.
 
-But from that baseline of EVM compatible, BNB Smart Chain introduces a system of 21 validators with Proof of Staked Authority (PoSA) consensus that can support short block time and lower fees. The most bonded validator candidates of staking will become validators and produce blocks. The double-sign detection and other slashing logic guarantee security, stability, and chain finality.
-
-**The BNB Smart Chain** will be:
-
-- **A self-sovereign blockchain**: Provides security and safety with elected validators.
-- **EVM-compatible**: Supports all the existing Ethereum tooling along with faster finality and cheaper transaction fees.
-- **Distributed with on-chain governance**: Proof of Staked Authority brings in decentralization and community participants. As the native token, BNB will serve as both the gas of smart contract execution and tokens for staking.
-
-More details in [White Paper](https://github.com/bnb-chain/whitepaper/blob/master/WHITEPAPER.md).
-
-## Release Types
-There are three types of release, each with a clear purpose and version scheme:
-
-- **1.Stable Release**: production-ready builds for the vast majority of users.  Format: `v<Major>.<Minor>.<Patch>`, example: [v1.5.19](https://github.com/bnb-chain/bsc/releases/tag/v1.5.19).
-- **2.Feature Release**: early access to a single feature without affecting the core product. Format: `v<Major>.<Minor>.<Patch>-feature-<FeatureName>`, example: [v1.5.19-feature-SI](https://github.com/bnb-chain/bsc/releases/tag/v1.5.19-feature-SI).
-- **3.Preview Release**: bleeding-edge builds for users who want the latest code. Format: `v<Major>.<Minor>.<Patch>-<Meta>`, Meta values indicate maturity: alpha (experimental), beta (largely complete), rc (release candidate), example: [v1.5.0-alpha](https://github.com/bnb-chain/bsc/releases/tag/v1.5.0-alpha).
+[![API Reference](https://pkg.go.dev/badge/github.com/ethereum/go-ethereum)](https://pkg.go.dev/github.com/ethereum/go-ethereum?tab=doc)
+[![Discord](https://img.shields.io/badge/discord-join%20chat-blue.svg)](https://discord.gg/x1ecochain)
 
 ## Key features
 
-### Proof of Staked Authority
-Although Proof-of-Work (PoW) has been approved as a practical mechanism to implement a decentralized network, it is not friendly to the environment and also requires a large size of participants to maintain the security.
+- **Proof of Nodes (PoN) consensus**: a global network of X1Nodes keeps blocks
+  intact, supports validators, signs blocks and keeps the network available. It
+  does this without the computational cost of Proof of Work and resists 51% and
+  Sybil attacks.
+- **Fast and cheap**: blocks confirm in about **7.5 seconds**, the network
+  handles up to **~2,000 TPS**, and gas costs about **$0.01 per transaction**.
+- **EVM-compatible**: works with existing Ethereum tooling and supports the
+  **ECO-20** token standard, which is EVM-compatible.
+- **Built-in ecosystem tools**: a cross-chain bridge, a token constructor, and
+  JS and Python SDKs.
+- **Low energy and hardware cost**: an X1Node is fanless, nearly silent and
+  draws about 3 Wh.
 
-Proof-of-Authority(PoA) provides some defense to 51% attack, with improved efficiency and tolerance to certain levels of Byzantine players (malicious or hacked).
-Meanwhile, the PoA protocol is most criticized for being not as decentralized as PoW, as the validators, i.e. the nodes that take turns to produce blocks, have all the authorities and are prone to corruption and security attacks.
+## Consensus: Proof of Nodes
 
-Other blockchains, such as EOS and Cosmos both, introduce different types of Deputy Proof of Stake (DPoS) to allow the token holders to vote and elect the validator set. It increases the decentralization and favors community governance.
+In PoN, validators take turns proposing and validating blocks in a fixed,
+deterministic rotation. No one solves cryptographic puzzles. Only credentialed
+participants who meet the requirements for validator status can validate, which
+gives the network fast finality and high throughput.
 
-To combine DPoS and PoA for consensus, BNB Smart Chain implement a novel consensus engine called Parlia that:
+### Finality model
 
-1. Blocks are produced by a limited set of validators.
-2. Validators take turns to produce blocks in a PoA manner, similar to Ethereum's Clique consensus engine.
-3. Validator set are elected in and out based on a staking based governance on BNB Smart Chain.
-4. Parlia consensus engine will interact with a set of [system contracts](https://docs.bnbchain.org/bnb-smart-chain/staking/overview/#system-contracts) to achieve liveness slash, revenue distributing and validator set renewing func.
+X1 EcoChain combines two kinds of finality:
+
+- **Economic finality (fast finality)**: validators vote on blocks using BFT.
+  Once a supermajority of validators confirms a block, the block is irreversible.
+  Slashing penalizes misbehaving validators.
+- **Probabilistic finality**: a fallback in which a block becomes final once
+  enough blocks have been built on top of it.
+
+To run a node as a mini-validator, use the `--minivalidator` flag (see
+`geth --help` for related `minivalidator.*` options).
 
 ## Native Token
 
-BNB will run on BNB Smart Chain in the same way as ETH runs on Ethereum so that it remains as `native token` for BSC. This means,
-BNB will be used to:
+**X1 Coin ($X1)** is the native token of X1 EcoChain. It works the way ETH does
+on Ethereum. It is used to:
 
-1. pay `gas` to deploy or invoke Smart Contract on BSC
+1. pay `gas` to deploy or call smart contracts
+2. stake for validator status
+
+The planned emission is **1,000,000,000 $X1**. On the testnet, the native coin
+is **X1T**.
+
+## Networks
+
+### Maculatus Testnet
+
+| Parameter | Value                                                                |
+| --------- | -------------------------------------------------------------------- |
+| Network   | Maculatus Testnet                                                    |
+| Chain ID  | `10778`                                                              |
+| RPC       | [https://maculatus-rpc.x1eco.com/](https://maculatus-rpc.x1eco.com/) |
+| Coin      | `X1T`                                                                |
+| Explorer  | [https://maculatus-scan.x1eco.com/](https://maculatus-scan.x1eco.com/) |
+
+**Faucet**: join the [X1 EcoChain Discord](https://discord.gg/x1ecochain), go to
+`#faucet` and send `/faucet <your_wallet_address>`. You will receive 100 X1T.
+You can claim once every 24 hours, and only while your balance is below 500 X1T.
 
 ## Building the source
 
-Many of the below are the same as or similar to go-ethereum.
+Many of the steps below are the same as or similar to go-ethereum.
 
-For prerequisites and detailed build instructions please read the [Installation Instructions](https://geth.ethereum.org/docs/getting-started/installing-geth).
+For prerequisites and detailed build instructions, see the go-ethereum
+[Installation Instructions](https://geth.ethereum.org/docs/getting-started/installing-geth).
 
-Building `geth` requires both a Go (version 1.24 or later) and a C compiler (GCC 5 or higher). You can install
-them using your favourite package manager. Once the dependencies are installed, run
+To build `geth`, you need Go (version 1.24 or later) and a C compiler (GCC 5 or
+later). Install them with your package manager, then run:
 
 ```shell
 make geth
@@ -70,11 +99,14 @@ or, to build the full suite of utilities:
 make all
 ```
 
-If you get such error when running the node with self built binary:
+If running a self-built binary gives this error:
+
 ```shell
 Caught SIGILL in blst_cgo_init, consult <blst>/bindinds/go/README.md.
 ```
-please try to add the following environment variables and build again:
+
+set these environment variables and build again:
+
 ```shell
 export CGO_CFLAGS="-O -D__BLST_PORTABLE__"
 export CGO_CFLAGS_ALLOW="-O -D__BLST_PORTABLE__"
@@ -82,116 +114,96 @@ export CGO_CFLAGS_ALLOW="-O -D__BLST_PORTABLE__"
 
 ## Executables
 
-The bsc project comes with several wrappers/executables found in the `cmd`
-directory.
+The project includes several wrappers and executables in the `cmd` directory.
 
-|  Command   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| :--------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`geth`** | Main BNB Smart Chain client binary. It is the entry point into the BSC network (main-, test- or private net), capable of running as a full node (default), archive node (retaining all historical state) or a light node (retrieving data live). It has the same and more RPC and other interface as go-ethereum and can be used by other processes as a gateway into the BSC network via JSON RPC endpoints exposed on top of HTTP, WebSocket and/or IPC transports. `geth --help` and the [CLI page](https://geth.ethereum.org/docs/interface/command-line-options) for command line options. |
-|   `clef`   | Stand-alone signing tool, which can be used as a backend signer for `geth`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|  `devp2p`  | Utilities to interact with nodes on the networking layer, without running a full blockchain.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-|  `abigen`  | Source code generator to convert Ethereum contract definitions into easy to use, compile-time type-safe Go packages. It operates on plain [Ethereum contract ABIs](https://docs.soliditylang.org/en/develop/abi-spec.html) with expanded functionality if the contract bytecode is also available. However, it also accepts Solidity source files, making development much more streamlined. Please see our [Native DApps](https://geth.ethereum.org/docs/dapp/native-bindings) page for details.                                                                                               |
-| `bootnode` | Stripped down version of our Ethereum client implementation that only takes part in the network node discovery protocol, but does not run any of the higher level application protocols. It can be used as a lightweight bootstrap node to aid in finding peers in private networks.                                                                                                                                                                                                                                                                                                            |
-|   `evm`    | Developer utility version of the EVM (Ethereum Virtual Machine) that is capable of running bytecode snippets within a configurable environment and execution mode. Its purpose is to allow isolated, fine-grained debugging of EVM opcodes (e.g. `evm --code 60ff60ff --debug run`).                                                                                                                                                                                                                                                                                                            |
-| `rlpdump`  | Developer utility tool to convert binary RLP ([Recursive Length Prefix](https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp)) dumps (data encoding used by the Ethereum protocol both network as well as consensus wise) to user-friendlier hierarchical representation (e.g. `rlpdump --hex CE0183FFFFFFC4C304050583616263`).                                                                                                                                                                                                                                                                                 |
+|  Command   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| :--------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`geth`** | The main X1 EcoChain client binary and the entry point into the X1 EcoChain network (main-, test- or private net). It can run as a full node (default) or an archive node (keeping all historical state). It offers the same RPC and other interfaces as go-ethereum, plus more, so other processes can use it as a gateway into the network through JSON-RPC endpoints over HTTP, WebSocket and/or IPC. For command-line options, run `geth --help` or see the [CLI page](https://geth.ethereum.org/docs/interface/command-line-options). |
+|   `clef`   | A stand-alone signing tool that can act as a backend signer for `geth`.                                                                                                                                                                                                                                                                                                                                                                                                              |
+|  `devp2p`  | Utilities for interacting with nodes on the networking layer without running a full blockchain.                                                                                                                                                                                                                                                                                                                                                                                             |
+|  `abigen`  | A source code generator that turns Ethereum contract definitions into easy-to-use, compile-time type-safe Go packages. It works on plain [Ethereum contract ABIs](https://docs.soliditylang.org/en/develop/abi-spec.html) and offers more features when the contract bytecode is also available. It also accepts Solidity source files, which makes development much simpler. See the [Native DApps](https://geth.ethereum.org/docs/dapp/native-bindings) page for details.                        |
+| `bootnode` | A stripped-down client that only takes part in the network node discovery protocol and runs none of the higher-level application protocols. It can serve as a lightweight bootstrap node that helps nodes find peers in private networks.                                                                                                                                                                                                                     |
+|   `evm`    | A developer version of the EVM (Ethereum Virtual Machine) that runs bytecode snippets in a configurable environment and execution mode. Use it for isolated, fine-grained debugging of EVM opcodes (e.g. `evm --code 60ff60ff --debug run`).                                                                                                                                                                                                                     |
+| `rlpdump`  | A developer tool that converts binary RLP ([Recursive Length Prefix](https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp)) dumps into a readable hierarchy (e.g. `rlpdump --hex CE0183FFFFFFC4C304050583616263`). RLP is the data encoding the Ethereum protocol uses for both networking and consensus.                                                                                                                                                                                      |
 
 ## Running `geth`
 
-Going through all the possible command line flags is out of scope here (please consult our
+Covering every command-line flag is out of scope here (see the
 [CLI Wiki page](https://geth.ethereum.org/docs/fundamentals/command-line-options)),
-but we've enumerated a few common parameter combos to get you up to speed quickly
-on how you can run your own `geth` instance.
+but here are a few common setups to get your own `geth` instance running
+quickly.
 
-### Hardware Requirements
+### Steps to Run a Full Node
 
-The hardware must meet certain requirements to run a full node on mainnet:
-- VPS running recent versions of Mac OS X, Linux, or Windows.
-- IMPORTANT 3 TB(Dec 2023) of free disk space, solid-state drive(SSD), gp3, 8k IOPS, 500 MB/S throughput, read latency <1ms. (if node is started with snap sync, it will need NVMe SSD)
-- 16 cores of CPU and 64 GB of memory (RAM)
-- Suggest m5zn.6xlarge or r7iz.4xlarge instance type on AWS, c2-standard-16 on Google cloud.
-- A broadband Internet connection with upload/download speeds of 5 MB/S
+#### 1. Build the binary
 
-The requirement for testnet:
-- VPS running recent versions of Mac OS X, Linux, or Windows.
-- 500G of storage for testnet.
-- 4 cores of CPU and 16 gigabytes of memory (RAM).
-
-### Steps to Run a Fullnode
-
-#### 1. Download the pre-build binaries
 ```shell
-# Linux
-wget $(curl -s https://api.github.com/repos/bnb-chain/bsc/releases/latest |grep browser_ |grep geth_linux |cut -d\" -f4)
-mv geth_linux geth
-chmod -v u+x geth
-
-# MacOS
-wget $(curl -s https://api.github.com/repos/bnb-chain/bsc/releases/latest |grep browser_ |grep geth_mac |cut -d\" -f4)
-mv geth_macos geth
-chmod -v u+x geth
+make geth
 ```
 
-#### 2. Download the config files
+The binary is written to `./build/bin/geth`.
+
+#### 2. Get the network config files
+
+Get the `genesis.json` and `config.toml` for the network you want to join (for
+example, the Maculatus testnet) from the X1 EcoChain team or
+[Discord](https://discord.gg/x1ecochain).
+
+#### 3. Initialize the data directory
+
 ```shell
-//== mainnet
-wget $(curl -s https://api.github.com/repos/bnb-chain/bsc/releases/latest |grep browser_ |grep mainnet |cut -d\" -f4)
-unzip mainnet.zip
-
-//== testnet
-wget $(curl -s https://api.github.com/repos/bnb-chain/bsc/releases/latest |grep browser_ |grep testnet |cut -d\" -f4)
-unzip testnet.zip
+./geth --datadir ./node init ./genesis.json
 ```
-
-#### 3. Download snapshot
-Download latest chaindata snapshot from [here](https://github.com/bnb-chain/bsc-snapshots). Follow the guide to structure your files.
 
 #### 4. Start a full node
-```shell
-## It will run with Path-Base Storage Scheme by default and enable inline state prune, keeping the latest 90000 blocks' history state.
-./geth --config ./config.toml --datadir ./node  --cache 8000 --rpc.allow-unprotected-txs --history.transactions 0
 
-## It is recommend to run fullnode with `--tries-verify-mode none` if you want high performance and care little about state consistency.
-./geth --config ./config.toml --datadir ./node  --cache 8000 --rpc.allow-unprotected-txs --history.transactions 0 --tries-verify-mode none
+```shell
+./geth --config ./config.toml --datadir ./node --cache 8000 --rpc.allow-unprotected-txs --history.transactions 0
+```
+
+For higher performance, if state consistency matters less to you, run the
+full node with `--tries-verify-mode none`:
+
+```shell
+./geth --config ./config.toml --datadir ./node --cache 8000 --rpc.allow-unprotected-txs --history.transactions 0 --tries-verify-mode none
 ```
 
 #### 5. Monitor node status
 
-Monitor the log from **./node/bsc.log** by default. When the node has started syncing, should be able to see the following output:
+By default, the node writes its log to the file set in `config.toml`, under
+`./node`. Once the node starts syncing, the log shows lines like this:
+
 ```shell
-t=2022-09-08T13:00:27+0000 lvl=info msg="Imported new chain segment"             blocks=1    txs=177   mgas=17.317   elapsed=31.131ms    mgasps=556.259  number=21,153,429 hash=0x42e6b54ba7106387f0650defc62c9ace3160b427702dab7bd1c5abb83a32d8db dirty="0.00 B"
-t=2022-09-08T13:00:29+0000 lvl=info msg="Imported new chain segment"             blocks=1    txs=251   mgas=39.638   elapsed=68.827ms    mgasps=575.900  number=21,153,430 hash=0xa3397b273b31b013e43487689782f20c03f47525b4cd4107c1715af45a88796e dirty="0.00 B"
-t=2022-09-08T13:00:33+0000 lvl=info msg="Imported new chain segment"             blocks=1    txs=197   mgas=19.364   elapsed=34.663ms    mgasps=558.632  number=21,153,431 hash=0x0c7872b698f28cb5c36a8a3e1e315b1d31bda6109b15467a9735a12380e2ad14 dirty="0.00 B"
+lvl=info msg="Imported new chain segment" blocks=1 txs=177 mgas=17.317 elapsed=31.131ms mgasps=556.259 number=21,153,429 hash=0x42e6...d8db dirty="0.00 B"
 ```
 
-#### 6. Interact with fullnode
-Start up `geth`'s built-in interactive [JavaScript console](https://geth.ethereum.org/docs/interface/javascript-console),
-(via the trailing `console` subcommand) through which you can interact using [`web3` methods](https://web3js.readthedocs.io/en/)
-(note: the `web3` version bundled within `geth` is very old, and not up to date with official docs),
-as well as `geth`'s own [management APIs](https://geth.ethereum.org/docs/rpc/server).
-This tool is optional and if you leave it out you can always attach to an already running
-`geth` instance with `geth attach`.
+#### 6. Interact with the full node
 
-#### 7. More
+Run `geth`'s built-in interactive
+[JavaScript console](https://geth.ethereum.org/docs/interface/javascript-console)
+with the trailing `console` subcommand. In the console you can use
+[`web3` methods](https://web3js.readthedocs.io/en/) (note: the `web3` version
+bundled with `geth` is very old and does not match the current docs) and
+`geth`'s own [management APIs](https://geth.ethereum.org/docs/rpc/server). The
+console is optional. You can always attach to a running `geth` instance with
+`geth attach`.
 
-More details about [running a node](https://docs.bnbchain.org/bnb-smart-chain/developers/node_operators/full_node/) and [becoming a validator](https://docs.bnbchain.org/bnb-smart-chain/validator/create-val/)
-
-*Note: Although some internal protective measures prevent transactions from
-crossing over between the main network and test network, you should always
-use separate accounts for play and real money. Unless you manually move
-accounts, `geth` will by default correctly separate the two networks and will not make any
-accounts available between them.*
+_Note: Some built-in protections stop transactions from crossing between
+mainnet and testnet, but you should still keep separate accounts for testing
+and for real funds. Unless you move accounts yourself, `geth` keeps the two
+networks separate and does not share accounts between them._
 
 ### Configuration
 
-As an alternative to passing the numerous flags to the `geth` binary, you can also pass a
-configuration file via:
+Instead of passing many flags to the `geth` binary, you can pass a
+configuration file:
 
 ```shell
 $ geth --config /path/to/your_config.toml
 ```
 
-To get an idea of how the file should look like you can use the `dumpconfig` subcommand to
-export your existing configuration:
+To see what the file should look like, use the `dumpconfig` subcommand to
+export your current configuration:
 
 ```shell
 $ geth --your-favourite-flags dumpconfig
@@ -199,107 +211,114 @@ $ geth --your-favourite-flags dumpconfig
 
 ### Programmatically interfacing `geth` nodes
 
-As a developer, sooner rather than later you'll want to start interacting with `geth` and the
-BSC network via your own programs and not manually through the console. To aid
-this, `geth` has built-in support for a JSON-RPC based APIs ([standard APIs](https://ethereum.org/en/developers/docs/apis/json-rpc/),
-[`geth` specific APIs](https://geth.ethereum.org/docs/interacting-with-geth/rpc), and [BSC's JSON-RPC API Reference](rpc/json-rpc-api.md)).
-These can be exposed via HTTP, WebSockets and IPC (UNIX sockets on UNIX based
-platforms, and named pipes on Windows).
+As a developer, you will soon want to interact with `geth` and the X1 EcoChain
+network from your own programs rather than through the console. For this,
+`geth` has built-in support for JSON-RPC APIs
+([standard APIs](https://ethereum.github.io/execution-apis/api-documentation/)
+and
+[`geth`-specific APIs](https://geth.ethereum.org/docs/interacting-with-geth/rpc)).
+These are available over HTTP, WebSockets and IPC (UNIX sockets on UNIX
+platforms, named pipes on Windows).
 
-The IPC interface is enabled by default and exposes all the APIs supported by `geth`,
-whereas the HTTP and WS interfaces need to manually be enabled and only expose a
-subset of APIs due to security reasons. These can be turned on/off and configured as
-you'd expect.
+The IPC interface is on by default and exposes every API `geth` supports. The
+HTTP and WS interfaces must be turned on manually and, for security, expose only
+a subset of the APIs. You can turn each one on or off and configure it as you
+would expect.
 
-HTTP based JSON-RPC API options:
+HTTP-based JSON-RPC API options:
 
-  * `--http` Enable the HTTP-RPC server
-  * `--http.addr` HTTP-RPC server listening interface (default: `localhost`)
-  * `--http.port` HTTP-RPC server listening port (default: `8545`)
-  * `--http.api` API's offered over the HTTP-RPC interface (default: `eth,net,web3`)
-  * `--http.corsdomain` Comma separated list of domains from which to accept cross-origin requests (browser enforced)
-  * `--ws` Enable the WS-RPC server
-  * `--ws.addr` WS-RPC server listening interface (default: `localhost`)
-  * `--ws.port` WS-RPC server listening port (default: `8546`)
-  * `--ws.api` API's offered over the WS-RPC interface (default: `eth,net,web3`)
-  * `--ws.origins` Origins from which to accept WebSocket requests
-  * `--ipcdisable` Disable the IPC-RPC server
-  * `--ipcpath` Filename for IPC socket/pipe within the datadir (explicit paths escape it)
+- `--http` Enable the HTTP-RPC server
+- `--http.addr` HTTP-RPC server listening interface (default: `localhost`)
+- `--http.port` HTTP-RPC server listening port (default: `8545`)
+- `--http.api` APIs offered over the HTTP-RPC interface (default:
+  `eth,net,web3`)
+- `--http.corsdomain` Comma-separated list of domains to accept cross-origin
+  requests from (enforced by the browser)
+- `--ws` Enable the WS-RPC server
+- `--ws.addr` WS-RPC server listening interface (default: `localhost`)
+- `--ws.port` WS-RPC server listening port (default: `8546`)
+- `--ws.api` APIs offered over the WS-RPC interface (default: `eth,net,web3`)
+- `--ws.origins` Origins to accept WebSocket requests from
+- `--ipcdisable` Disable the IPC-RPC server
+- `--ipcpath` Filename for the IPC socket/pipe within the datadir (explicit
+  paths escape it)
 
-You'll need to use your own programming environments' capabilities (libraries, tools, etc) to
-connect via HTTP, WS or IPC to a `geth` node configured with the above flags and you'll
-need to speak [JSON-RPC](https://www.jsonrpc.org/specification) on all transports. You
-can reuse the same connection for multiple requests!
+To connect to a `geth` node configured with these flags over HTTP, WS or IPC,
+use the libraries and tools of your own programming environment. All transports
+use [JSON-RPC](https://www.jsonrpc.org/specification), and you can reuse one
+connection for many requests.
 
-**Note: Please understand the security implications of opening up an HTTP/WS based
-transport before doing so! Hackers on the internet are actively trying to subvert
-BSC nodes with exposed APIs! Further, all browser tabs can access locally
-running web servers, so malicious web pages could try to subvert locally available
-APIs!**
-
-### Operating a private network
-- [BSC-Deploy](https://github.com/bnb-chain/node-deploy/): deploy tool for setting up BNB Smart Chain.
+**Note: Understand the security risks before you open an HTTP/WS transport!
+Attackers on the internet actively try to break into nodes with exposed APIs.
+Also, any browser tab can reach web servers running locally, so a malicious web
+page could try to break into APIs available on your machine!**
 
 ## Running a bootnode
 
-Bootnodes are super-lightweight nodes that are not behind a NAT and are running just discovery protocol. When you start up a node it should log your enode, which is a public identifier that others can use to connect to your node.
+Bootnodes are very lightweight nodes that are not behind a NAT and run only the
+discovery protocol. When you start a node, it logs its enode, a public
+identifier that other nodes can use to connect to it.
 
-First the bootnode requires a key, which can be created with the following command, which will save a key to boot.key:
+First, the bootnode needs a key. This command creates one and saves it to
+`boot.key`:
 
 ```
 bootnode -genkey boot.key
 ```
 
-This key can then be used to generate a bootnode as follows:
+Then start the bootnode with that key:
 
 ```
-bootnode -nodekey boot.key -addr :30311 -network bsc
+bootnode -nodekey boot.key -addr :30311
 ```
 
-The choice of port passed to -addr is arbitrary.
-The bootnode command returns the following logs to the terminal, confirming that it is running:
+You can pass any port to `-addr`. When the bootnode is running, it prints its
+enode URL and node record to the terminal:
 
 ```
-enode://3063d1c9e1b824cfbb7c7b6abafa34faec6bb4e7e06941d218d760acdd7963b274278c5c3e63914bd6d1b58504c59ec5522c56f883baceb8538674b92da48a96@127.0.0.1:0?discport=30311
+enode://3063d1c9e1b8...2da48a96@127.0.0.1:0?discport=30311
 Note: you're using cmd/bootnode, a developer tool.
 We recommend using a regular node as bootstrap node for production deployments.
 INFO [08-21|11:11:30.687] New local node record                    seq=1,692,616,290,684 id=2c9af1742f8f85ce ip=<nil> udp=0 tcp=0
-INFO [08-21|12:11:30.753] New local node record                    seq=1,692,616,290,685 id=2c9af1742f8f85ce ip=54.217.128.118 udp=30311 tcp=0
-INFO [09-01|02:46:26.234] New local node record                    seq=1,692,616,290,686 id=2c9af1742f8f85ce ip=34.250.32.100  udp=30311 tcp=0
 ```
 
 ## Contribution
 
-Thank you for considering helping out with the source code! We welcome contributions
-from anyone on the internet, and are grateful for even the smallest of fixes!
+Thank you for considering a contribution to the source code! We welcome
+contributions from anyone on the internet and appreciate even the smallest
+fixes!
 
-If you'd like to contribute to bsc, please fork, fix, commit and send a pull request
-for the maintainers to review and merge into the main code base. If you wish to submit
-more complex changes though, please check up with the core devs first on [our discord channel](https://discord.gg/bnbchain)
-to ensure those changes are in line with the general philosophy of the project and/or get
-some early feedback which can make both your efforts much lighter as well as our review
-and merge procedures quick and simple.
+To contribute to X1 EcoChain, fork the repository, make your fix, commit it and
+send a pull request for the maintainers to review and merge. For more complex
+changes, check with the core devs first on
+[our Discord channel](https://discord.gg/x1ecochain). This makes sure your
+changes fit the project's general direction and gets you early feedback, which
+makes your work easier and our review and merge faster.
 
-Please make sure your contributions adhere to our coding guidelines:
+Please make sure your contributions follow our coding guidelines:
 
- * Code must adhere to the official Go [formatting](https://golang.org/doc/effective_go.html#formatting)
-   guidelines (i.e. uses [gofmt](https://golang.org/cmd/gofmt/)).
- * Code must be documented adhering to the official Go [commentary](https://golang.org/doc/effective_go.html#commentary)
-   guidelines.
- * Pull requests need to be based on and opened against the `master` branch.
- * Commit messages should be prefixed with the package(s) they modify.
-   * E.g. "eth, rpc: make trace configs optional"
+- Code must follow the official Go
+  [formatting](https://golang.org/doc/effective_go.html#formatting) guidelines
+  (i.e. use [gofmt](https://golang.org/cmd/gofmt/)).
+- Code must be documented following the official Go
+  [commentary](https://golang.org/doc/effective_go.html#commentary) guidelines.
+- Pull requests must be based on and opened against the `master` branch.
+- Commit messages should start with the package(s) they change.
+  - E.g. "eth, rpc: make trace configs optional"
 
-Please see the [Developers' Guide](https://geth.ethereum.org/docs/developers/geth-developer/dev-guide)
-for more details on configuring your environment, managing project dependencies, and
-testing procedures.
+See the
+[Developers' Guide](https://geth.ethereum.org/docs/developers/geth-developer/dev-guide)
+for more on setting up your environment, managing project dependencies and
+testing.
 
 ## License
 
-The bsc library (i.e. all code outside of the `cmd` directory) is licensed under the
+The X1 EcoChain library (i.e. all code outside the `cmd` directory) is licensed
+under the
 [GNU Lesser General Public License v3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html),
-also included in our repository in the `COPYING.LESSER` file.
+which is also included in this repository as the `COPYING.LESSER` file.
 
-The bsc binaries (i.e. all code inside of the `cmd` directory) is licensed under the
-[GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.en.html), also
-included in our repository in the `COPYING` file.
+The X1 EcoChain binaries (i.e. all code inside the `cmd` directory) are licensed
+under the
+[GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.en.html),
+which is also included in this repository as the `COPYING` file.

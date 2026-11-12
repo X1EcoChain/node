@@ -25,7 +25,7 @@ function printUsage() {
     console.log("  GetSlashCount: get slash state at a specific block height");
     console.log("  GetPerformanceData: analyze the performance data of a block range");
     console.log("  GetBlobTxs: get BlobTxs of a block range");
-    console.log("  GetFaucetStatus: get faucet status of BSC testnet");
+    console.log("  GetFaucetStatus: get faucet status of X1 EcoChain testnet");
     console.log("  GetKeyParameters: dump some key governance parameter");
     console.log("  GetMevStatus: get mev blocks of a block range");
     console.log("  GetLargeTxs: get large txs of a block range");
@@ -42,17 +42,17 @@ function printUsage() {
     console.log("  --stepLength the size of block num for each step, default: 115200(1 day)");
     console.log("  --stepNum    the step num, default: 1");
     console.log("\nExample:");
-    console.log("  node getchainstatus.js GetMaxTxCountInBlockRange --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000005");
-    console.log("  node getchainstatus.js GetBinaryVersion --rpc https://bsc-testnet-dataseed.bnbchain.org --num 21 --turnLength 16");
-    console.log("  node getchainstatus.js GetTopAddr --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010 --topNum 10");
-    console.log("  node getchainstatus.js GetSlashCount --rpc https://bsc-testnet-dataseed.bnbchain.org --blockNum 40000001 --stepNum 1 --stepLength 115200"); // default: latest block
-    console.log("  node getchainstatus.js GetPerformanceData --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010");
-    console.log("  node getchainstatus.js GetBlobTxs --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010");
-    console.log("  node getchainstatus.js GetFaucetStatus --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010");
-    console.log("  node getchainstatus.js GetKeyParameters --rpc https://bsc-testnet-dataseed.bnbchain.org"); // default: latest block
-    console.log("  node getchainstatus.js GetEip7623 --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010");
-    console.log("  node getchainstatus.js GetMevStatus --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --endNum 40000010");
-    console.log("  node getchainstatus.js GetLargeTxs --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001  --num 100 --gasUsedThreshold 5000000");
+    console.log("  node getchainstatus.js GetMaxTxCountInBlockRange --rpc https://maculatus-rpc.x1eco.com --startNum 40000001  --endNum 40000005");
+    console.log("  node getchainstatus.js GetBinaryVersion --rpc https://maculatus-rpc.x1eco.com --num 21 --turnLength 16");
+    console.log("  node getchainstatus.js GetTopAddr --rpc https://maculatus-rpc.x1eco.com --startNum 40000001  --endNum 40000010 --topNum 10");
+    console.log("  node getchainstatus.js GetSlashCount --rpc https://maculatus-rpc.x1eco.com --blockNum 40000001 --stepNum 1 --stepLength 115200"); // default: latest block
+    console.log("  node getchainstatus.js GetPerformanceData --rpc https://maculatus-rpc.x1eco.com --startNum 40000001  --endNum 40000010");
+    console.log("  node getchainstatus.js GetBlobTxs --rpc https://maculatus-rpc.x1eco.com --startNum 40000001  --endNum 40000010");
+    console.log("  node getchainstatus.js GetFaucetStatus --rpc https://maculatus-rpc.x1eco.com --startNum 40000001  --endNum 40000010");
+    console.log("  node getchainstatus.js GetKeyParameters --rpc https://maculatus-rpc.x1eco.com"); // default: latest block
+    console.log("  node getchainstatus.js GetEip7623 --rpc https://maculatus-rpc.x1eco.com --startNum 40000001  --endNum 40000010");
+    console.log("  node getchainstatus.js GetMevStatus --rpc https://maculatus-rpc.x1eco.com --startNum 40000001  --endNum 40000010");
+    console.log("  node getchainstatus.js GetLargeTxs --rpc https://maculatus-rpc.x1eco.com --startNum 40000001  --num 100 --gasUsedThreshold 5000000");
 }
 
 program.usage = printUsage;
@@ -86,7 +86,7 @@ const slashAbi = [
     "function felonySlashScope() external view returns (uint256)",
 ];
 
-// https://github.com/bnb-chain/bsc-genesis-contract/blob/master/contracts/StakeHub.sol
+// https://github.com/X1EcoChain/genesis-contracts/blob/master/contracts/StakeHub.sol
 const stakeHubAbi = [
     "function getValidatorElectionInfo(uint256 offset, uint256 limit) external view returns (address[], uint256[], bytes[], uint256)",
     "function getValidatorDescription(address validatorAddr) external view returns (tuple(string, string, string, string))",
@@ -280,7 +280,7 @@ const builderMap = new Map([
 ]);
 
 // 1.cmd: "GetMaxTxCountInBlockRange", usage:
-// node getchainstatus.js GetMaxTxCountInBlockRange --rpc https://bsc-testnet-dataseed.bnbchain.org \
+// node getchainstatus.js GetMaxTxCountInBlockRange --rpc https://maculatus-rpc.x1eco.com \
 //      --startNum 40000001  --endNum 40000005 \
 //      --miner(optional): specified: find the max txCounter from the specified validator,
 //                         not specified: find the max txCounter from all validators
@@ -307,7 +307,7 @@ async function getMaxTxCountInBlockRange() {
 
 // 2.cmd: "GetBinaryVersion", usage:
 // node getchainstatus.js GetBinaryVersion \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //       --num(optional): default 21, the number of blocks that will be checked
 //       --turnLength(optional): default 8, the consecutive block length
 async function getBinaryVersion() {
@@ -381,7 +381,7 @@ async function getBinaryVersion() {
 
 // 3.cmd: "GetTopAddr", usage:
 // node getchainstatus.js GetTopAddr \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //      --startNum 40000001  --endNum 40000005 \
 //      --topNum(optional): the top num of address to be displayed, default 20
 function getTopKElements(map, k) {
@@ -421,7 +421,7 @@ async function getTopAddr() {
 
 // 4.cmd: "GetSlashCount", usage:
 // node getchainstatus.js GetSlashCount \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //      --blockNum(optional): the block num which is based for the slash state, default: latest block
 //      --stepLength(optional): the step of the block num, default: 115200, 115200 blocks ~= 1 day
 //      --stepNum(optional): the step num, default: 1, only show the current slash count
@@ -504,7 +504,7 @@ async function getSlashCount() {
 }
 // 5.cmd: "getPerformanceData", usage:
 // node getchainstatus.js getPerformanceData \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //      --startNum 40000001  --endNum 40000005
 async function getPerformanceData() {
     let txCountTotal = 0;
@@ -601,7 +601,7 @@ async function getPerformanceData() {
 
 // 6.cmd: "GetBlobTxs", usage:
 // node getchainstatus.js GetBlobTxs \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //      --startNum 40000001  --endNum 40000005
 // depends on ethjs v6.11.0+ for 4844, https://github.com/ethers-io/ethers.js/releases/tag/v6.11.0
 // BSC testnet enabled 4844 on block: 39539137
@@ -639,7 +639,7 @@ async function getBlobTxs() {
 
 // 7.cmd: "GetFaucetStatus", usage:
 // node getchainstatus.js GetFaucetStatus \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //      --startNum 40000001  --endNum 40000005
 async function getFaucetStatus() {
     var startBlock = parseInt(program.startNum);
@@ -674,7 +674,7 @@ async function getFaucetStatus() {
 
 // 8.cmd: "GetKeyParameters", usage:
 // node getchainstatus.js GetKeyParameters \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //      --blockNum(optional): the block num which is based for the slash state, default: latest block
 async function getKeyParameters() {
     let blockNum = ethers.getNumber(program.blockNum);
@@ -764,7 +764,7 @@ async function getKeyParameters() {
 
 // 9.cmd: "getEip7623", usage:
 // node getEip7623.js GetEip7623 \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //      --startNum 40000001  --endNum 40000005
 async function getEip7623() {
     var startBlock = parseInt(program.startNum);
@@ -815,7 +815,7 @@ async function getEip7623() {
 
 // 10.cmd: "getMevStatus", usage:
 // node getchainstatus.js GetMevStatus \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //      --startNum(optional): default to last 100 blocks, the start block number to analyze
 //      --endNum(optional): default to latest block, the end block number to analyze
 //
@@ -833,13 +833,13 @@ async function getEip7623() {
 //
 // Example:
 // # Analyze last 100 blocks (default)
-// node getchainstatus.js GetMevStatus --rpc https://bsc-testnet-dataseed.bnbchain.org
+// node getchainstatus.js GetMevStatus --rpc https://maculatus-rpc.x1eco.com
 //
 // # Analyze specific range
-// node getchainstatus.js GetMevStatus --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001 --endNum 40000005
+// node getchainstatus.js GetMevStatus --rpc https://maculatus-rpc.x1eco.com --startNum 40000001 --endNum 40000005
 //
 // # Analyze from specific block to latest
-// node getchainstatus.js GetMevStatus --rpc https://bsc-testnet-dataseed.bnbchain.org --startNum 40000001
+// node getchainstatus.js GetMevStatus --rpc https://maculatus-rpc.x1eco.com --startNum 40000001
 async function getMevStatus() {
     let counts = {
         local: 0,
@@ -940,7 +940,7 @@ async function getMevStatus() {
 
 // 11.cmd: "getLargeTxs", usage:
 // node getchainstatus.js GetLargeTxs \
-//      --rpc https://bsc-testnet-dataseed.bnbchain.org \
+//      --rpc https://maculatus-rpc.x1eco.com \
 //      --startNum 40000001  --num 100 \
 //      --gasUsedThreshold 5000000
 async function getLargeTxs() {

@@ -1,9 +1,9 @@
 # Example commands: (You can either given path to the directory which has all the .log files or just one .log file name)
 # python reorg_analyzer.py /path/to/logs_directory 
 # or
-# python reorg_analyzer.py bsc.log
+# python reorg_analyzer.py x1eco.log
 # or 
-# python reorg_analyzer.py bsc.log.2024-10-3*
+# python reorg_analyzer.py x1eco.log.2024-10-3*
 import re
 import os
 import argparse
@@ -175,7 +175,7 @@ def get_log_files(paths):
     return log_files
 
 def main():
-    parser = argparse.ArgumentParser(description='Analyze BSC node logs for reorgs.')
+    parser = argparse.ArgumentParser(description='Analyze X1 EcoChain node logs for reorgs.')
     parser.add_argument('paths', nargs='+', help='Path(s) to log files, directories, or patterns.')
     args = parser.parse_args()
 

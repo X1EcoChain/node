@@ -40,5 +40,5 @@ module.exports = {
     ],
   },
   helpUrl:
-    'https://github.com/bnb-chain/bsc/tree/develop/docs/lint/commit.md',
+    'https://github.com/X1EcoChain/node/tree/main/docs/lint/commit.md',
 }
